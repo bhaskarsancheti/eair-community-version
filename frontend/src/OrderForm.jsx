@@ -39,6 +39,8 @@ function OrderProvider({ children }) {
   const [err, setErr]                 = useState('');
   const [ok, setOk]                   = useState('');
   const debounceRef = useRef(null);
+  const prefillSeq  = useRef(0);
+  const [prefilling, setPrefilling] = useState(false);
 
   // Live LTP map from WebSocket LTP_UPDATE events — same hook used by all other tabs.
   const ltps = useLtpMap();
@@ -60,18 +62,24 @@ function OrderProvider({ children }) {
   // immediately with sub-second updates, making this poll a silent no-op.
   useEffect(() => {
     if (!symbol) { setLtp(null); setQuote(null); setInstrumentToken(null); return; }
+    let current = true; // [2026-12-24] a slow reply for the previous symbol must not price this one
     const id = setInterval(async () => {
       try {
-        const q = await api('GET', `/api/quote/${symbol}?exchange=${exchange}`);
+        const q = await api('GET', `/api/quote/${encodeURIComponent(symbol)}?exchange=${exchange}`);
+        if (!current) return;
         setLtp(q.ltp);
         setQuote(q);
         if (q.instrument_token) setInstrumentToken(q.instrument_token);
       } catch(_) {}
     }, 3000);
-    return () => clearInterval(id);
+    return () => { current = false; clearInterval(id); };
   }, [symbol, exchange]);
 
   const search = (val) => {
+    if (prefillSeq.current) { // typing over a stock that came from a chart
+      prefillSeq.current++; setPrefilling(false);
+      if (triggerPrice) setTriggerDirection(''); // that trigger was for the other stock: choose again
+    }
     setSymbol(val);
     setResults([]);
     setLtp(null); setQuote(null); setInstrumentToken(null);
@@ -118,6 +126,7 @@ function OrderProvider({ children }) {
 
   const triggerHint = () => {
     if (!triggerPrice) return null;
+    if (!triggerDirection) return <span className="hint now">{prefilling ? 'Waiting for the live price…' : 'Choose when it should fire'}</span>;
     const tp = parseFloat(triggerPrice);
     if (!tp) return null;
     if (triggerDirection === 'ABOVE') return <span className="hint up">↑ BREAKOUT — fires when LTP ≥ ₹{fmt(tp)}</span>;
@@ -138,6 +147,53 @@ function OrderProvider({ children }) {
     }
   };
 
+  // [2026-12-24] Order window (TicketWindow.jsx): fill the ticket for a stock
+  // picked on a Kite or Dhan chart. Clears everything left from the last stock,
+  // never submits. The trigger's direction is set only from this stock's own
+  // live price; without one it stays empty and submit() refuses, because a
+  // wrong direction would fire at once.
+  const prefill = async ({ symbol: sym, exchange: ex, price }) => {
+    const seq = ++prefillSeq.current;
+    const stale = () => seq !== prefillSeq.current;
+    clearTimeout(debounceRef.current);
+    setErr(''); setOk(''); setResults([]); setHlIdx(-1);
+    setSymbol(''); setExchange(ex); setProduct('CNC'); setDirection('BUY'); setOrderType('MARKET');
+    setQuantity(''); setAmount(''); setTarget(''); setSl(''); setBrokerPrice(''); setTgtSlMode('price');
+    setTif(''); setTifUnit('minutes'); setTifFallback('CANCEL'); setEodEnabled(false); setEodTime('');
+    setIcebergOn(false); setChunkSize(''); setIceInterval('0'); setLotSize('1');
+    setLtp(null); setQuote(null); setInstrumentToken(null);
+    setTriggerPrice(price ? price.toFixed(2) : ''); setTriggerDirection(price ? '' : 'ABOVE');
+    setPrefilling(true);
+    try {
+      const r = await api('GET', `/api/instruments?q=${encodeURIComponent(sym)}&exchange=${ex}`);
+      if (stale()) return;
+      const hit = (r.results || []).find(x => x.symbol === sym);
+      if (!hit) {
+        setSymbol(sym); setResults(r.results || []);
+        setErr(`EAIR has no ${ex} stock named exactly ${sym}. Pick it from the list.`);
+        return;
+      }
+      setSymbol(hit.symbol);
+      let tp = null;
+      if (price) {
+        const tick = Number(hit.tick_size) > 0 ? Number(hit.tick_size) : 0.05;
+        tp = Number((Math.round(price / tick) * tick).toFixed(2));
+        setTriggerPrice(tp.toFixed(2));
+      }
+      const q = await api('GET', `/api/quote/${encodeURIComponent(hit.symbol)}?exchange=${ex}`);
+      if (stale()) return;
+      setLtp(q.ltp); setQuote(q); setInstrumentToken(q.instrument_token || null);
+      if (tp) {
+        if (q.ltp > 0) setTriggerDirection(tp > q.ltp ? 'ABOVE' : tp < q.ltp ? 'BELOW' : 'EXACT');
+        else setErr('No live price yet. Choose "Fires when" yourself.');
+      }
+    } catch (e) {
+      if (!stale()) setErr(`Could not get the live price: ${e.message}`);
+    } finally {
+      if (!stale()) setPrefilling(false);
+    }
+  };
+
   // [2026-08-27 FIX / audit 2.3] This is the primary order-entry surface —
   // the button used to place every new live order — and it had zero
   // double-submit protection: no busy state anywhere in this file. A
@@ -147,6 +203,8 @@ function OrderProvider({ children }) {
   const submit = () => run(async () => {
     setErr(''); setOk('');
     if (!symbol) { setErr('Select a symbol.'); return; }
+    if (prefilling) { setErr('Still loading the live price. Try again in a moment.'); return; }
+    if (triggerPrice && !triggerDirection) { setErr('Choose when the trigger should fire ("Fires when").'); return; }
     const resolvedQty = parseInt(quantity);
     if (!resolvedQty || resolvedQty <= 0) {
       setErr('Quantity is 0 — if you used the ₹ Amount field, the amount may be less than the stock price. Enter quantity directly.');
@@ -267,6 +325,7 @@ function OrderProvider({ children }) {
       setTriggerDirection, setBrokerPrice,
       setTarget, setSl, setTgtSlMode, setTif, setTifUnit, setTifFallback,
       setIcebergOn, setChunkSize, setIceInterval,
+      prefill, prefilling,
       search, pick, keyDown, onQtyChange, onAmountChange,
       handleTriggerPriceChange, triggerHint, submit,
       eodEnabled, setEodEnabled, eodTime, setEodTime,
@@ -303,7 +362,7 @@ function previewLevel(val, isTarget, mode, ref, isBuy) {
 const brokerName = (id) => (id === 'dhan' ? 'Dhan' : id === 'zerodha' ? 'Zerodha' : id === 'both' ? 'Both' : id);
 
 /* ── Order ticket (LEFT column) ── */
-function OrderFormPanel() {
+function OrderFormPanel({ popup = false }) {
   const {
     connectedBrokers, selectedBroker, setSelectedBroker,
     symbol, exchange, product, direction, orderType,
@@ -311,7 +370,7 @@ function OrderFormPanel() {
     quantity, amount, target, sl, tgtSlMode,
     tif, tifUnit, tifFallback,
     results, hlIdx, liveLtp, quote,
-    err, ok, busy, icebergOn, chunkSize, iceInterval,
+    err, ok, busy, prefilling, icebergOn, chunkSize, iceInterval,
     setExchange, setProduct, setDirection, setOrderType,
     setTriggerDirection, setBrokerPrice,
     setTarget, setSl, setTgtSlMode, setTif, setTifUnit, setTifFallback,
@@ -362,9 +421,9 @@ function OrderFormPanel() {
   else if (orderType === 'LIMIT' && triggerPrice) whatLabel = 'Limit on trigger';
   else if (orderType === 'LIMIT') whatLabel = 'Limit';
   else if (triggerPrice) whatLabel = 'Market-protection on trigger';
-  else whatLabel = 'Market-protection';
+  else whatLabel = popup ? 'PLACES NOW · Market-protection' : 'Market-protection';
   const explain = triggerPrice
-    ? `Waits for the trigger (${triggerDirection === 'ABOVE' ? 'LTP ≥' : triggerDirection === 'BELOW' ? 'LTP ≤' : 'LTP ='} ₹${fmt(parseFloat(triggerPrice))}), then places the order. No broker order until then.`
+    ? `Waits for the trigger (${triggerDirection === 'ABOVE' ? 'LTP ≥' : triggerDirection === 'BELOW' ? 'LTP ≤' : triggerDirection ? 'LTP =' : 'not set:'} ₹${fmt(parseFloat(triggerPrice))}), then places the order. No broker order until then.`
     : (orderType === 'LIMIT'
         ? 'Places a resting LIMIT at the broker now.'
         : 'Places a protected LIMIT at LTP ± the market-protection band now.');
@@ -409,10 +468,11 @@ function OrderFormPanel() {
           </div>
 
           {/* Side */}
-          <div className="rv-seg side rv-side" role="group" aria-label="Side">
+          {/* The order window only opens new buys; EAIR refuses new SELL entries. */}
+          {!popup && <div className="rv-seg side rv-side" role="group" aria-label="Side">
             <button type="button" className={`buy ${isBuy ? 'on' : ''}`} aria-pressed={isBuy} onClick={() => setDirection('BUY')}>BUY</button>
             <button type="button" className={`sell ${!isBuy ? 'on' : ''}`} aria-pressed={!isBuy} onClick={() => setDirection('SELL')}>SELL</button>
-          </div>
+          </div>}
 
           {/* Route — only when both brokers are connected (same choices as before: active / one broker / both) */}
           {connectedBrokers.length >= 2 && (
@@ -488,7 +548,7 @@ function OrderFormPanel() {
           <div className="rv-row">
             <div className="rv-field">
               <span>Qty</span>
-              <input className="rv-input rv-num" type="number" min="1" value={quantity} onChange={e => onQtyChange(e.target.value)} />
+              <input id="rv-ticket-qty" className="rv-input rv-num" type="number" min="1" value={quantity} onChange={e => onQtyChange(e.target.value)} />
             </div>
             <div className="rv-field">
               <span>Approx ₹</span>
@@ -612,9 +672,9 @@ function OrderFormPanel() {
           {err && <div className="error-msg" role="alert">{err}</div>}
           {ok  && <div className="rv-ok" role="status">{ok}</div>}
 
-          <button type="button" onClick={submit} disabled={busy}
+          <button type="button" onClick={submit} disabled={busy || prefilling}
                   className={`rv-submit ${isBuy ? 'buy' : 'sell'}`}>
-            {busy ? 'Placing…' : (
+            {busy ? 'Placing…' : prefilling ? 'Getting live price…' : (
               <>
                 <b>{direction}{qtyN ? ` ${qtyN}` : ''}{symbol ? ` ${symbol}` : ''}</b>
                 <span>{whatLabel} · {routeLabel}</span>

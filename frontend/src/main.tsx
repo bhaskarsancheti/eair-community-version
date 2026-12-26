@@ -17,6 +17,7 @@ import './mobile.css';
 import './revamp.css';
 import { MainNav, KpiStrip } from './DeskChrome';
 import { UiKit } from './UiKit';
+import { TicketWindow, isTicketWindow } from './TicketWindow';
 import { Toaster, CommandPalette, useGlobalShortcuts, toastFromWs } from './CommandBar';
 
 function App() {
@@ -281,4 +282,5 @@ function App() {
 }
 
 
-createRoot(document.getElementById('root')!).render(<App />);
+// #ticket opens only the order ticket, for the small window opened from Kite and Dhan charts.
+createRoot(document.getElementById('root')!).render(isTicketWindow() ? <TicketWindow /> : <App />);

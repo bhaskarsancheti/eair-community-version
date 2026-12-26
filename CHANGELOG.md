@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1
+
+**New**
+- Order window. Opening `/static/index.html#ticket?symbol=TRENT&exchange=NSE&price=3248.3` on your own EAIR address shows the order ticket alone, filled in for that stock, so you can open it from a bookmark or your own chart shortcut. `price` is optional and becomes the trigger. It only fills the ticket: nothing is sent until you press BUY. Buy entries only. A trigger price is an automated order feature, so it needs that switch turned on in Settings.
+
+**Fixes**
+- After an update the browser could keep an old stylesheet and show the wrong colours until a hard refresh. Each build now marks its files, so the new look loads by itself.
+- A slow quote for the previous symbol can no longer overwrite the current one in the ticket, and symbols such as M&M now work.
+- The header shows the right version.
+
 ## 1.1.0
 
 **New**
