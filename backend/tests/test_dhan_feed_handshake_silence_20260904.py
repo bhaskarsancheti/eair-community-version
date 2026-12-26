@@ -48,13 +48,13 @@ class TestStormClassification:
         s._non_handshake_fail_count = 0
         assert s._storm_is_handshake_silence_only() is True
 
-    def test_any_non_handshake_failure_rules_it_out(self):
+    def test_enough_non_handshake_failures_rule_it_out(self):
         """A single real signal (decoded reject_code, or a failure after the
         WS actually connected) means this is NOT a pure infra-silence storm,
         even alongside plenty of handshake-silence failures."""
         s = _make_supervisor()
         s._handshake_silence_count = 5
-        s._non_handshake_fail_count = 1
+        s._non_handshake_fail_count = 2
         assert s._storm_is_handshake_silence_only() is False
 
     def test_only_non_handshake_failures_is_not_handshake_silence(self):
@@ -121,7 +121,7 @@ class TestMaybeForceReloginSkipsOnHandshakeSilence:
         s = _make_supervisor()
         s._cycle_event_count = sup.FORCED_RELOGIN_AT
         s._handshake_silence_count = 8
-        s._non_handshake_fail_count = 1
+        s._non_handshake_fail_count = 3   # 2026-12-26: under 80% unanswered
         s._forced_relogin_date = time.strftime("%Y-%m-%d")
         s._forced_relogin_count = 0
 

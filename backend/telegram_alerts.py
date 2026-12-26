@@ -322,57 +322,77 @@ async def alert_dhan_feed_dead(
     code=None,
     meaning: str = "",
     infra_side: bool = False,
+    market_open: bool = True,
 ) -> None:
-    """Fires while the Dhan WebSocket is in a persistent reconnect storm.
+    """Fires when the Dhan WebSocket is in a persistent reconnect storm.
 
-    Replaces the old fire-once-at-exactly-3-events behaviour: the supervisor now
-    re-sends this every DHAN_FEED_REALERT_S while the storm continues, so a feed
-    that stays dead for hours (2026-07-25: 12:37 \u2192 13:24+, one alert total)
-    keeps nagging instead of going quiet. `code`/`meaning` carry Dhan's own
-    server-disconnect reason when we managed to decode one (805 = too many
-    connections, 807 = token expired, ...).
+    In market hours the supervisor repeats it every DHAN_FEED_REALERT_S. While
+    the market is closed it is sent once per outage, followed by one message when
+    the feed is back. `code`/`meaning` carry Dhan's own disconnect reason when
+    one was decoded (805 = too many connections, 807 = token expired, ...).
 
-    [2026-09-04] `infra_side=True` means every failure so far has been total
-    handshake silence (Dhan's server never sent an HTTP response at all) —
-    the signature of an outage on Dhan's end, root-caused 2026-09-04
-    (07:25-08:19 IST storm: two forced re-logins changed nothing, it cleared
-    on its own). The automation deliberately does NOT spend a re-login mint
-    on this case (see _maybe_force_relogin), so the message says so plainly
-    instead of implying a fix is in flight — the feed being down is still
-    real and still worth knowing about if you're carrying live risk, but
-    there is nothing to action on the token side.
+    `infra_side=True` means Dhan's server is not answering (see
+    _storm_is_handshake_silence_only): no login is attempted, because a new token
+    cannot fix that, and the message says so.
     """
     why = ""
     if code is not None:
         why = f"\nDhan reason code <b>{code}</b>: {meaning}"
     elif meaning:
         why = f"\n{meaning}"
+    if market_open:
+        impact = ("Live prices for Dhan are down, so stop-loss, target and entry "
+                  "triggers use slower price checks. Watch open Dhan positions. "
+                  "This repeats every 30 min until the feed is back.")
+    else:
+        impact = ("The market is closed, so nothing is being missed now. You will "
+                  "get one message when it reconnects, and a warning at 09:00 on "
+                  "the next trading day if it is still down.")
     if infra_side:
         await send(
             f"\U0001F7E1 <b>[D] Dhan feed down \u2014 looks like their side</b>\n"
-            f"{cycle_events} cycling event(s), no HTTP response from Dhan at all "
-            f"(not a rejection \u2014 silence). Feed paused {cooldown_s}s.{why}\n"
-            f"Live LTP / SL / Target monitoring for Dhan is DEGRADED. Re-login is "
-            f"being SKIPPED \u2014 a fresh token can't fix a server that never answers "
-            f"(2026-09-04 precedent). Nothing to action; it has self-recovered before. "
-            f"Watch live Dhan positions manually if it runs long."
+            f"Dhan's server is not answering ({cycle_events} rounds of retries). "
+            f"EAIR keeps retrying; next try in {cooldown_s}s.{why}\n"
+            f"Re-login skipped: a new token can't fix this.\n{impact}"
         )
         return
     await send(
         f"\U0001F534 <b>[D] DHAN FEED DEAD</b>\n"
-        f"WebSocket reconnect storm \u2014 {cycle_events} cycling event(s) without a "
-        f"single tick. Feed paused {cooldown_s}s.{why}\n"
-        f"Live LTP / SL / Target monitoring for Dhan is DEGRADED. "
-        f"Auto-recovery (forced re-login) is attempted Mon\u2013Fri 07:30\u201315:30 IST."
+        f"The feed keeps disconnecting ({cycle_events} rounds of retries). "
+        f"Next try in {cooldown_s}s.{why}\n"
+        f"{impact}\n"
+        f"Automatic re-login is tried on trading days, 07:30\u201315:30 IST."
     )
 
 
-async def alert_dhan_feed_recovered(after_events: int) -> None:
-    """Fires on the first real tick after a reconnect storm \u2014 closes the loop so
-    the operator knows the feed is live again without checking the terminal."""
+async def alert_dhan_feed_recovered(ticks: bool = True) -> None:
+    """Closes an outage the operator was told about. ticks=False: the market is
+    closed and the connection has held, but no price has arrived yet."""
     await send(
-        f"\u2705 <b>[D] Dhan feed recovered</b>\n"
-        f"Ticks flowing again after {after_events} cycling event(s)."
+        "\u2705 <b>[D] Dhan feed recovered</b>\nLive prices are flowing again."
+        if ticks else
+        "\u2705 <b>[D] Dhan feed reconnected</b>\n"
+        "The connection is holding. Prices will be confirmed when the market opens."
+    )
+
+
+async def alert_dhan_feed_preopen_down(dhan_trades: int) -> None:
+    """09:00 IST on a trading day with the Dhan feed still down."""
+    await send(
+        f"\u26A0\uFE0F <b>[D] Dhan feed is still down before the open</b>\n"
+        f"Dhan trades open or waiting to trigger: <b>{dhan_trades}</b>.\n"
+        f"Until it reconnects, EAIR checks Dhan prices every few seconds instead of "
+        f"live, so triggers and stop-losses can act late. Consider watching these "
+        f"trades on Dhan."
+    )
+
+
+async def alert_holiday_list_missing(year: int) -> None:
+    """Late December, when next year's NSE holidays are not in nse_holidays.py."""
+    await send(
+        f"\U0001F4C5 <b>NSE holiday list for {year} is missing</b>\n"
+        f"Until it is added, EAIR treats weekday holidays as trading days for feed "
+        f"alerts and automatic re-logins. Orders and stop-losses are not affected."
     )
 
 

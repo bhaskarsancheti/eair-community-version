@@ -32,6 +32,7 @@ import telegram_alerts
 from config import settings
 from database import log_event
 from utils import ist_now
+from nse_holidays import is_trading_day
 
 logger = logging.getLogger("dhan_relogin")
 
@@ -87,7 +88,7 @@ def _parse_relogin_time() -> tuple:
 
 def _is_market_hours(now: datetime.datetime) -> bool:
     """True during NSE/BSE regular session (Mon–Fri 09:15–15:30 IST)."""
-    if now.weekday() >= 5:
+    if not is_trading_day(now):     # weekend or NSE holiday
         return False
     return datetime.time(9, 15) <= now.time() <= datetime.time(15, 30)
 
@@ -104,7 +105,7 @@ RECOVERY_WINDOW_END   = datetime.time(15, 30)
 
 def _in_recovery_window(now: datetime.datetime) -> bool:
     """True when unattended Dhan token recovery is allowed to act."""
-    if now.weekday() >= 5:
+    if not is_trading_day(now):     # weekend or NSE holiday
         return False
     return RECOVERY_WINDOW_START <= now.time() <= RECOVERY_WINDOW_END
 
@@ -280,7 +281,15 @@ def _feed_is_stale() -> bool:
         from dhan_ticker_supervisor import dhan_supervisor
         if not dhan_supervisor.has_subscriptions():
             return False
-        return dhan_supervisor.seconds_since_last_tick() >= FEED_STALE_S
+        if dhan_supervisor.seconds_since_last_tick() < FEED_STALE_S:
+            return False
+        # Dhan's server is not answering at all: a new token cannot fix that, and
+        # minting one would kill the working token. The token probe above still
+        # catches a token that is really dead.
+        if dhan_supervisor.dhan_side_outage():
+            logger.info("[DhanWatchdog] feed is down on Dhan's side — no re-login.")
+            return False
+        return True
     except Exception as exc:
         logger.debug(f"[DhanWatchdog] feed-staleness probe unavailable: {exc}")
         return False

@@ -45,6 +45,7 @@ HEARTBEAT_TIMEOUT_SEC   = 90    # If no tick for 90 s during market hours → re
 # SUSPICIOUS_LTP rule lives in utils.py so both feeds share it without either
 # broker module importing the other.
 from utils import is_suspicious_move as _is_suspicious_move
+from nse_holidays import is_trading_day
 
 
 # ── Market-hours helper (IST = UTC+5:30) ──────────────────────────────────────
@@ -56,7 +57,7 @@ def _is_market_hours() -> bool:
     normal post-close silence as a dead socket and force reconnects.
     """
     ist_now = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
-    if ist_now.weekday() >= 5:          # Saturday=5, Sunday=6
+    if not is_trading_day(ist_now):     # weekend or NSE holiday
         return False
     t = ist_now.time()
     # From 09:15: no live ticks in pre-open.

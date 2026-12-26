@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.2
+
+**New**
+- On trading days at 09:00 IST you get one Telegram warning if the Dhan live feed is still down while you have Dhan trades open or waiting.
+- NSE holidays are recognised (25 December 2026 and all of 2027) for feed alerts, automatic re-logins and feed watchdogs. Orders, stop-losses and targets do not use this list.
+
+**Fixes**
+- While the market is closed, a Dhan feed outage now sends one message when it drops and one when it reconnects, instead of repeating about every half hour and after every restart. During market hours it still repeats.
+- When Dhan's server simply isn't answering, the message says so and EAIR no longer spends extra logins on it.
+
+**Good to know**
+- The holiday list does not update itself. Add each new year's dates to `backend/nse_holidays.py` in late December; EAIR sends one Telegram reminder if they are missing. Until they are added, weekday holidays count as trading days, as before.
+
 ## 1.1.1
 
 **New**

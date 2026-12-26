@@ -39,6 +39,9 @@ from loops.dhan_relogin import (    # noqa: F401
     run_dhan_relogin_loop,
     run_dhan_auth_watchdog_loop,
 )
+from loops.dhan_feed_check import (  # noqa: F401
+    run_dhan_feed_check_loop,
+)
 from loops.zerodha_relogin import (  # noqa: F401
     run_zerodha_relogin_loop,
     run_zerodha_auth_watchdog_loop,
@@ -59,6 +62,7 @@ __all__ = [
     "run_day_close_sl_loop",
     "run_dhan_relogin_loop",
     "run_dhan_auth_watchdog_loop",
+    "run_dhan_feed_check_loop",
     "run_zerodha_relogin_loop",
     "run_zerodha_auth_watchdog_loop",
 ]

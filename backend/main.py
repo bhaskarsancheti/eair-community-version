@@ -81,6 +81,7 @@ from background import (
     run_day_close_sl_loop,
     run_dhan_relogin_loop,
     run_dhan_auth_watchdog_loop,
+    run_dhan_feed_check_loop,
     run_zerodha_relogin_loop,
     run_zerodha_auth_watchdog_loop,
 )
@@ -577,6 +578,8 @@ async def lifespan(app: FastAPI):
     _make_task(_event_log_pruning_loop(),                 "event_log_pruner")
     _make_task(_trades_push_loop(),                       "trades_push")
     _make_task(_premarket_alert_loop(),                   "premarket_alert")
+    # 09:00 IST on trading days: warn once if the Dhan live feed is still down.
+    _make_task(run_dhan_feed_check_loop(),                "dhan_feed_check")
     _make_task(run_day_close_sl_loop(),                   "day_close_sl")
     # Daily Dhan token refresh so a long-running server never sits on an
     # expired token. Only active when DHAN_AUTO_LOGIN is on.
@@ -781,7 +784,7 @@ async def lifespan(app: FastAPI):
 # ── App ───────────────────────────────────────────────────────────────────────
 
 # The interactive API docs are off: their page loads scripts from a public CDN.
-app = FastAPI(title="EAIR", version="1.1.1", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="EAIR", version="1.1.2", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 # ── Global exception handler ──────────────────────────────────────────────────

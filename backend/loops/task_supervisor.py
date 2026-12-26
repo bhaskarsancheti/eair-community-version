@@ -86,6 +86,7 @@ _SEVERITY_NOTES = {
     "health_monitor":         "LOW — /api/health snapshots and health-critical alerts stop updating.",
     "trades_push":            "LOW — the frontend's periodic trades push (2s) stops; WebSocket updates still work.",
     "event_log_pruner":       "LOW — the event log will grow unbounded until restart.",
+    "dhan_feed_check":        "LOW — the 09:00 IST Dhan feed warning will not fire.",
     "premarket_alert":        "LOW — the 09:00 IST unprotected-position alert will not fire today.",
     "dhan_instruments_load":  "LOW — one-shot startup task; a failure here does not affect steady-state trading.",
     "startup_reconciliation": "LOW — one-shot startup task; a failure here does not affect steady-state trading.",

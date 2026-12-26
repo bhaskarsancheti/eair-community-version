@@ -73,8 +73,9 @@ from typing import Optional, Dict
 
 import app_state
 from config import settings
-from database import log_event, get_all_active_trades
+from database import log_event, get_all_active_trades, query_logs
 import dhan_instruments
+from nse_holidays import is_trading_day
 
 logger = logging.getLogger("dhan_ticker_supervisor")
 
@@ -95,7 +96,7 @@ def _is_market_open() -> bool:
     this check the supervisor would cycle connect → close every few hundred ms.
     """
     now = datetime.datetime.now(_IST)
-    if now.weekday() >= 5:          # Saturday / Sunday
+    if not is_trading_day(now):     # weekend or NSE holiday
         return False
     t = now.time()
     return datetime.time(9, 15) <= t <= datetime.time(15, 30)
@@ -116,7 +117,7 @@ def _in_recovery_window() -> bool:
     the feed).
     """
     now = datetime.datetime.now(_IST)
-    if now.weekday() >= 5:
+    if not is_trading_day(now):     # weekend or NSE holiday
         return False
     return datetime.time(7, 30) <= now.time() <= datetime.time(15, 30)
 
@@ -166,6 +167,23 @@ POST_RELOGIN_RETRY_S        = 15     # short retry after a successful re-mint
 # not an auth rejection, which requires the server to respond. A fresh token
 # cannot fix it; see _maybe_force_relogin().
 _HANDSHAKE_SILENCE_EXC_TYPES = frozenset({"InvalidMessage", "TimeoutError"})
+
+# [2026-12-26] When a storm counts as "Dhan's side": at least this many recent
+# failures, at least this share of them unanswered, and no reject code. One odd
+# disconnect among hundreds of unanswered attempts (25-26 Dec) must not turn the
+# message red or spend a login. The two counters are halved past the window, so
+# a new kind of failure outweighs an old storm within a few attempts.
+DHAN_SIDE_MIN_FAILS  = 5
+DHAN_SIDE_MIN_SHARE  = 0.8
+DHAN_SIDE_WINDOW     = 30
+# A connection that lasted this long was a working one: its drop says nothing
+# about our token, and (market closed) it is enough to call the feed reconnected.
+FEED_HELD_S          = 60.0
+
+# event_log rows that remember, across restarts, whether an outage message is
+# still open.
+_EV_OUTAGE_ALERTED = "DHAN_FEED_OUTAGE_ALERTED"
+_EV_OUTAGE_CLEARED = "DHAN_FEED_OUTAGE_CLEARED"
 
 # SUSPICIOUS_LTP threshold — canonical implementation in utils.py (shared with
 # the Zerodha feed without importing it; broker isolation is preserved).
@@ -366,6 +384,9 @@ class DhanTickerSupervisor:
         # _cycle_event_count in _on_tick() — see _storm_is_handshake_silence_only().
         self._handshake_silence_count:  int = 0
         self._non_handshake_fail_count: int = 0
+        # True from the moment the operator is told the feed is down until they
+        # are told it is back. Reloaded from event_log at startup.
+        self._outage_open: bool = False
         # Forced-re-login bookkeeping (debounce + per-day cap).
         self._last_relogin_ts:      float = 0.0
         self._forced_relogin_date:  str   = ""
@@ -410,6 +431,61 @@ class DhanTickerSupervisor:
             return False
         except Exception:
             return False
+
+    def feed_connected(self) -> bool:
+        """True when the feed's WebSocket is open right now."""
+        feed = self._active_feed
+        try:
+            return feed is not None and feed.ws is not None and not feed._is_ws_closed()
+        except Exception:
+            return False
+
+    def dhan_side_outage(self) -> bool:
+        """True while a reconnect storm looks like Dhan's server not answering."""
+        return self.is_cycling() and self._storm_is_handshake_silence_only()
+
+    # ── Outage messages: one when it drops, one when it is back ───────────────
+
+    def _load_outage_state(self) -> None:
+        try:
+            rows = query_logs(event_type="DHAN_FEED_OUTAGE_", limit=1)
+            self._outage_open = bool(rows) and rows[0]["event_type"] == _EV_OUTAGE_ALERTED
+        except Exception as exc:
+            logger.warning(f"Dhan feed: could not read the outage state ({exc})")
+
+    def note_outage_alerted(self, source: str) -> None:
+        """Record that the operator has been told the feed is down."""
+        self._last_cycle_alert_ts = time.time()
+        if not self._outage_open:
+            self._outage_open = True
+            log_event(None, _EV_OUTAGE_ALERTED, {"source": source})
+
+    def _outage_alert_due(self, now: float) -> bool:
+        """Closed market: only the first message. Market hours: also repeat."""
+        if self._cycle_event_count < self._CYCLE_ALERT_AT:
+            return False
+        if not self._outage_open:
+            return True
+        return _is_market_open() and now - self._last_cycle_alert_ts >= DHAN_FEED_REALERT_S
+
+    def _clear_outage(self, ticks: bool) -> None:
+        """The feed is back: close the outage and say so once."""
+        self._outage_open = False
+        log_event(None, _EV_OUTAGE_CLEARED, {"ticks": ticks})
+        try:
+            import telegram_alerts as _ta
+            asyncio.create_task(_ta.alert_dhan_feed_recovered(ticks=ticks))
+        except Exception:
+            pass
+
+    def _check_reconnected_while_closed(self) -> None:
+        """Ticks may not arrive until the open, so while the market is closed a
+        connection that holds FEED_HELD_S counts as reconnected. The retry
+        back-off is NOT reset here; only a real tick does that."""
+        if not self._outage_open or self._connected_since <= 0 or _is_market_open():
+            return
+        if time.time() - self._connected_since >= FEED_HELD_S and self.feed_connected():
+            self._clear_outage(ticks=False)
 
     def is_cycling(self) -> bool:
         """True while the reconnect storm detector is tripped."""
@@ -545,6 +621,7 @@ class DhanTickerSupervisor:
         self._loop            = asyncio.get_running_loop()
         self._running         = True
         self._reconnect_attempts = 0
+        self._load_outage_state()
 
         while self._running:
             # ── Gate: Dhan must be logged in ─────────────────────────────────
@@ -614,23 +691,25 @@ class DhanTickerSupervisor:
                 # ── Telegram, with a repeating cadence ────────────────────────
                 # Fire at/over the threshold (not ==, which fires once ever),
                 # then re-nag every DHAN_FEED_REALERT_S while the storm lasts.
-                if self._cycle_event_count >= self._CYCLE_ALERT_AT:
-                    if _now - self._last_cycle_alert_ts >= DHAN_FEED_REALERT_S:
-                        self._last_cycle_alert_ts = _now
-                        try:
-                            import telegram_alerts as _ta
-                            asyncio.create_task(_ta.alert_dhan_feed_dead(
-                                cycle_events=self._cycle_event_count,
-                                cooldown_s=cooldown,
-                                code=self._last_reject_code,
-                                meaning=self._last_reject_reason,
-                                # Distinguishes "we are attempting a fix" from
-                                # "Dhan's server, nothing to do but wait" — see
-                                # _storm_is_handshake_silence_only.
-                                infra_side=self._storm_is_handshake_silence_only(),
-                            ))
-                        except Exception:
-                            pass
+                # [2026-12-26] Repeats are for market hours only; while the market is
+                # closed one message is enough, and a restart does not repeat it.
+                if self._outage_alert_due(_now):
+                    self.note_outage_alerted("cycling")
+                    try:
+                        import telegram_alerts as _ta
+                        asyncio.create_task(_ta.alert_dhan_feed_dead(
+                            cycle_events=self._cycle_event_count,
+                            cooldown_s=cooldown,
+                            code=self._last_reject_code,
+                            meaning=self._last_reject_reason,
+                            # Distinguishes "we are attempting a fix" from
+                            # "Dhan's server, nothing to do but wait" — see
+                            # _storm_is_handshake_silence_only.
+                            infra_side=self._storm_is_handshake_silence_only(),
+                            market_open=_is_market_open(),
+                        ))
+                    except Exception:
+                        pass
 
                 # ── Escalate: a persistent storm gets a fresh token ───────────
                 # Runs BEFORE the cooldown sleep so the new token is in place by
@@ -867,6 +946,7 @@ class DhanTickerSupervisor:
                     self._apply_incremental_resubscribe(my_gen)
                 # Socket open but silent?
                 self._check_stale_feed()
+                self._check_reconnected_while_closed()
                 await asyncio.sleep(0.3)
         finally:
             stop_event.set()
@@ -983,17 +1063,32 @@ class DhanTickerSupervisor:
         except Exception:
             pass
 
+    def _note_feed_failure(self, exc_type: str, reject_code, lifetime_s: float) -> None:
+        """Count one failed connection for the "is this Dhan's side?" decision."""
+        if reject_code is None and lifetime_s >= FEED_HELD_S:
+            return          # a working connection dropped — not a rejection
+        if reject_code is None and exc_type in _HANDSHAKE_SILENCE_EXC_TYPES:
+            self._handshake_silence_count += 1
+        else:
+            self._non_handshake_fail_count += 1
+        if (self._handshake_silence_count
+                + self._non_handshake_fail_count) > DHAN_SIDE_WINDOW:
+            self._handshake_silence_count  //= 2
+            self._non_handshake_fail_count //= 2
+
     def _storm_is_handshake_silence_only(self) -> bool:
         """
-        True when every tick failure since the last recovery (or start) has
-        been total handshake silence (no HTTP response at all), as opposed to
-        an application-layer rejection or a failure after the WebSocket
-        connected. That is a Dhan-side infra failure no re-login can fix; used
-        to (a) skip spending a scarce daily mint in _maybe_force_relogin and
-        (b) tell the operator via Telegram that automation is not fixing it.
+        True when the storm looks like Dhan's server not answering: enough recent
+        failures, nearly all of them with no HTTP response at all, and no reject
+        code from Dhan. No re-login can fix that, so it is used to (a) skip
+        spending a mint in _maybe_force_relogin and the auth watchdog and (b) say
+        so plainly on Telegram. Mostly instant disconnects (the July 2026 token
+        fault) or any reject code still allow a re-login.
         """
-        return (self._handshake_silence_count > 0
-                and self._non_handshake_fail_count == 0)
+        total = self._handshake_silence_count + self._non_handshake_fail_count
+        return (total >= DHAN_SIDE_MIN_FAILS
+                and self._last_reject_code is None
+                and self._handshake_silence_count >= DHAN_SIDE_MIN_SHARE * total)
 
     async def _maybe_force_relogin(self, cooldown: int) -> bool:
         """
@@ -1242,10 +1337,7 @@ class DhanTickerSupervisor:
                         # Classify for the forced-relogin gate: handshake silence
                         # says nothing about our token; anything else is a real
                         # signal that can justify a re-login mint.
-                        if _code is None and exc_type in _HANDSHAKE_SILENCE_EXC_TYPES:
-                            self._handshake_silence_count += 1
-                        else:
-                            self._non_handshake_fail_count += 1
+                        self._note_feed_failure(exc_type, _code, lifetime_ms / 1000)
                         _payload.update(_detail)
                         log_event(None, "DHAN_FEED_TICK_ERROR", _payload)
                         # ── HTTP 429: Dhan rate-limited this connection. ──────
@@ -1358,13 +1450,10 @@ class DhanTickerSupervisor:
             self._handshake_silence_count  = 0
             self._non_handshake_fail_count = 0
             log_event(None, "DHAN_FEED_RECOVERED", {"after_cycle_events": _was})
-            # Only tell the operator it recovered if we told them it broke.
-            if _was >= self._CYCLE_ALERT_AT:
-                try:
-                    import telegram_alerts as _ta
-                    asyncio.create_task(_ta.alert_dhan_feed_recovered(_was))
-                except Exception:
-                    pass
+
+        # Only tell the operator it recovered if we told them it broke.
+        if self._outage_open:
+            self._clear_outage(ticks=True)
 
         # A tick is also proof the feed is not silent — clear any stale flag so
         # the next silence episode alerts again.
