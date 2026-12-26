@@ -67,7 +67,7 @@ one screen across both brokers.
 | **Command palette** (Ctrl/⌘ + K) and keyboard shortcuts — they never place an order | ![Palette](docs/screenshots/09_command_palette.png) |
 | **Phone layout** with bottom navigation | <img src="docs/screenshots/11_mobile.png" width="260"> |
 
-Five themes are built in: light (shown), dark, indigo, silver and mono.
+Seven themes are built in: light (shown), dark, indigo, silver, mono, Kite and Kite Dark. The two Kite themes use a colour palette and font similar to Zerodha's Kite; EAIR is an independent project and is not affiliated with or endorsed by Zerodha.
 
 ### Risk controls
 - **Daily loss limit** (circuit breaker) computed from actual fills, reset at IST midnight.

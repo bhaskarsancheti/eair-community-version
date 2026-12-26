@@ -614,3 +614,146 @@ tr.rv-subrow td { background: var(--faint); border-bottom-style: dashed; }
 @keyframes rv-flash-up { from { background: var(--run-bg); } to { background: transparent; } }
 @keyframes rv-flash-dn { from { background: var(--bad-bg); } to { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .rv-flash-up, .rv-flash-dn, .rv-toast { animation: none; } }
+
+
+/* ═══ Kite-style themes: "kite" (light) and "kite-dark". Colour, type and
+   surface only. No layout rules: every panel keeps its place. Stays EAIR-branded. ═══ */
+[data-theme="kite"] {
+  --buy: #4184f3;
+  --buy-bg: #ecf3fe;
+  --sell: #ff5722;
+  --sell-bg: #fff0eb;
+  --run: #4caf50;
+  --run-bg: #edf7ee;
+  --wait: #d9863d;
+  --wait-bg: #fdf4ea;
+  --hold: #844aeb;
+  --hold-bg: #f3edfd;
+  --bad: #df514c;
+  --bad-bg: #fdeeed;
+  --done: #9b9b9b;
+  --done-bg: #f4f4f4;
+  --brk-z: #4184f3;
+  --brk-d: #009688;
+  --brk-f: #844aeb;
+  --card: #ffffff;
+  --faint: #f8f8f8;
+  --opt-bg: #f4f4f4;
+  --card-shadow: none;
+  --overlay: rgba(0,0,0,0.25);
+  --k-in: #e0e0e0;
+  --k-line: #f1f1f1;
+  --k-hover: #fafafb;
+  --k-tint: #ecf3fe;
+  --k-accent: #ff5722;
+  --k-pop: 0 4px 24px rgba(0,0,0,.12);
+  --k-head: 0 1px 5px rgba(0,0,0,.06);
+}
+[data-theme="kite-dark"] {
+  --buy: #4987ee;
+  --buy-bg: #16233b;
+  --sell: #d4603b;
+  --sell-bg: #2e1a13;
+  --run: #5b9a5d;
+  --run-bg: #162218;
+  --wait: #d9863d;
+  --wait-bg: #2a1f12;
+  --hold: #9a6cf0;
+  --hold-bg: #211a33;
+  --bad: #e25f5b;
+  --bad-bg: #2a1716;
+  --done: #7a7a7a;
+  --done-bg: #222222;
+  --brk-z: #4987ee;
+  --brk-d: #26a69a;
+  --brk-f: #9a6cf0;
+  --card: #181818;
+  --faint: #1c1c1c;
+  --opt-bg: #242424;
+  --card-shadow: none;
+  --overlay: rgba(0,0,0,0.6);
+  --k-in: #363636;
+  --k-line: #232325;
+  --k-hover: #1c1c1c;
+  --k-tint: rgba(73,135,238,.16);
+  --k-accent: #d4603b;
+  --k-pop: 0 4px 24px rgba(0,0,0,.5);
+  --k-head: 0 1px 5px rgba(0,0,0,.3);
+}
+[data-theme^="kite"] {
+  --radius: 3px;
+  --font: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+[data-theme^="kite"] body { -webkit-font-smoothing: antialiased; }
+[data-theme^="kite"] .rv-num, [data-theme^="kite"] td, [data-theme^="kite"] input { font-variant-numeric: tabular-nums; }
+[data-theme^="kite"] ::-webkit-scrollbar-track { background: transparent; }
+[data-theme^="kite"] ::-webkit-scrollbar-thumb { background: var(--k-in); }
+
+/* Tables: quiet sentence-case headers, hairline rows, tighter rows */
+[data-theme^="kite"] table, [data-theme^="kite"] thead tr { background: var(--surface); }
+[data-theme^="kite"] th,
+[data-theme^="kite"] .rv-ptable th,
+[data-theme^="kite"] .rv-mtable th {
+  font-size: 12px; font-weight: 400; color: var(--muted);
+  text-transform: none; letter-spacing: 0;
+  border-bottom: 1px solid var(--k-line); padding-top: 7px; padding-bottom: 7px;
+}
+[data-theme^="kite"] td,
+[data-theme^="kite"] .rv-ptable td,
+[data-theme^="kite"] .rv-mtable td { border-bottom-color: var(--k-line); padding-top: 6px; padding-bottom: 6px; }
+[data-theme^="kite"] tr:hover td { background: var(--k-hover); }
+[data-theme^="kite"] .rv-ptable tr.rv-grp td { background: var(--k-hover); }
+
+/* Labels: sentence case, same line box as before so nothing shifts */
+[data-theme^="kite"] .field label,
+[data-theme^="kite"] .rv-kpi-l,
+[data-theme^="kite"] .rv-field > span,
+[data-theme^="kite"] .rv-palette-group,
+[data-theme^="kite"] .rv-kit h2 { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); }
+[data-theme^="kite"] .rv-kpi-l, [data-theme^="kite"] .rv-field > span { font-size: 12px; line-height: 16.275px; }
+[data-theme^="kite"] .rv-kpi-v { font-weight: 400; color: var(--text); }
+[data-theme^="kite"] .rv-card-title { font-weight: 500; }
+
+/* Inputs and buttons */
+[data-theme^="kite"] .field input, [data-theme^="kite"] .field select,
+[data-theme^="kite"] .rv-input { background: var(--surface); border-color: var(--k-in); border-radius: 3px; }
+[data-theme^="kite"] .field input:focus, [data-theme^="kite"] .field select:focus,
+[data-theme^="kite"] .rv-input:focus { border-color: var(--buy); }
+[data-theme^="kite"] .rv-output { background: var(--surface2); border-radius: 3px; }
+[data-theme^="kite"] .rv-check input { accent-color: var(--buy); }
+[data-theme^="kite"] .btn, [data-theme^="kite"] .rv-btn { background: var(--surface); border-color: var(--k-in); color: var(--text); border-radius: 3px; }
+[data-theme^="kite"] .btn:hover { background: var(--k-hover); border-color: var(--border2); }
+[data-theme^="kite"] .rv-btn.exit { color: var(--bad); border-color: var(--bad); }
+[data-theme^="kite"] .btn-primary, [data-theme^="kite"] .btn-buy,
+[data-theme^="kite"] .rv-btn.pri { background: var(--buy); border-color: var(--buy); color: #fff; }
+[data-theme^="kite"] .btn-sell { background: var(--sell); border-color: var(--sell); color: #fff; }
+[data-theme^="kite"] .rv-submit { border-radius: 3px; }
+
+/* Selected states: blue tint, never a solid dark block */
+[data-theme^="kite"] .seg-btn, [data-theme^="kite"] .rv-seg > button { background: var(--surface); }
+[data-theme^="kite"] .rv-seg { border-color: var(--k-in); border-radius: 3px; }
+[data-theme^="kite"] .seg-btn.active-gen,
+[data-theme^="kite"] .rv-seg > button.on { background: var(--k-tint); color: var(--buy); font-weight: 600; }
+[data-theme^="kite"] .seg-btn.active-buy,
+[data-theme^="kite"] .rv-seg.side > button.buy.on  { background: var(--buy);  color: #fff; }
+[data-theme^="kite"] .seg-btn.active-sell,
+[data-theme^="kite"] .rv-seg.side > button.sell.on { background: var(--sell); color: #fff; }
+[data-theme^="kite"] .rv-chip { background: var(--surface); border-color: var(--k-in); border-radius: 3px; }
+[data-theme^="kite"] .rv-chip.on { background: var(--k-tint); color: var(--buy); border-color: var(--buy); }
+[data-theme^="kite"] .rv-pill, [data-theme^="kite"] .rv-bchip { background: var(--surface); border-color: var(--k-in); }
+[data-theme^="kite"] .rv-bchip.active .rv-route { background: var(--buy); color: #fff; }
+[data-theme^="kite"] .rv-tag { border-radius: 3px; font-weight: 600; }
+[data-theme^="kite"] .rv-meter { background: var(--opt-bg); border-color: var(--border); }
+
+/* Chrome: white header, plain-text nav with an accent underline */
+[data-theme^="kite"] .header { background: var(--surface); box-shadow: var(--k-head); }
+[data-theme^="kite"] .logo-glyph { filter: none; }
+[data-theme^="kite"] .rv-nav.tabs { background: var(--surface); }
+[data-theme^="kite"] .tab.active { color: var(--k-accent); border-bottom-color: var(--k-accent); }
+[data-theme^="kite"] .rv-nav .tab.rv-nav-item { color: var(--text); border-radius: 0; }
+[data-theme^="kite"] .rv-nav .tab.rv-nav-item:hover { color: var(--k-accent); background: transparent; }
+[data-theme^="kite"] .rv-nav .tab.rv-nav-item.active { background: transparent; color: var(--k-accent); box-shadow: inset 0 -2px 0 var(--k-accent); }
+[data-theme^="kite"] .rv-set-tabs > button.on { background: transparent; color: var(--k-accent); }
+[data-theme^="kite"] .rv-card { border-radius: 4px; }
+[data-theme^="kite"] .rv-palette, [data-theme^="kite"] .modal, [data-theme^="kite"] .rv-drawer { box-shadow: var(--k-pop); }

@@ -91,6 +91,7 @@ export const TABS = [
 const THEMES = [
   { id: 'dark', label: 'Dark' }, { id: 'light', label: 'Light' }, { id: 'indigo', label: 'Indigo' },
   { id: 'silver', label: 'Pure Silver' }, { id: 'mono', label: 'Mono' },
+  { id: 'kite', label: 'Kite' }, { id: 'kite-dark', label: 'Kite Dark' },
 ];
 
 /** Prepare the order ticket. Same effect as clicking BUY/SELL, then focus Symbol. */

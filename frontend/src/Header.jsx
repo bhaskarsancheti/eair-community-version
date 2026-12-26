@@ -28,6 +28,8 @@ function Header({ ticker, onRelogin, onSettings, brokerInfo = { active: 'zerodha
     {id:'indigo',     label:'Indigo',       glyph:'◆'},
     {id:'silver',     label:'Pure Silver', glyph:'○'},
     {id:'mono',       label:'Mono',        glyph:'◐'},
+    {id:'kite',       label:'Kite',        glyph:'◇'},
+    {id:'kite-dark',  label:'Kite Dark',   glyph:'◈'},
   ];
   const applyTheme = (next) => {
     setTheme(next);

@@ -781,7 +781,7 @@ async def lifespan(app: FastAPI):
 # ── App ───────────────────────────────────────────────────────────────────────
 
 # The interactive API docs are off: their page loads scripts from a public CDN.
-app = FastAPI(title="EAIR", version="1.0.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="EAIR", version="1.1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 # ── Global exception handler ──────────────────────────────────────────────────
