@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2
+
+**Better on a phone**
+- Number boxes open the number pad instead of the full keyboard. The daily loss limit keeps the full keyboard, because it needs a minus sign.
+- Tap a section header to open or close it: Active, Pending and Closed on Monitor, Positions and the side cards on Trade, the lists on Alerts, and the cards in Settings. EAIR remembers your choice on each device. On a phone, Closed and Ended start closed.
+
 ## 1.4.1
 
 **Better on a phone**

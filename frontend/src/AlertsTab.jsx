@@ -5,7 +5,7 @@
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { api, useBusyAction } from './utils';
-import { InstrumentName } from './ui';
+import { InstrumentName, FoldTitle } from './ui';
 import { PhoneNotifications } from './PhoneNotifications';
 
 export const isAlertsWindow = () => window.location.hash.startsWith('#alerts');
@@ -58,7 +58,7 @@ function Pick({ name, value, list, onPick }) {
   </select>;
 }
 function Num({ name, value, onType, ...more }) {
-  return <input className="rv-input rv-num" type="number" step="any" min="0" aria-label={name} value={value} onChange={e => onType(e.target.value)} required {...more} />;
+  return <input inputMode={more.step === '1' ? 'numeric' : 'decimal'} className="rv-input rv-num" type="number" step="any" min="0" aria-label={name} value={value} onChange={e => onType(e.target.value)} required {...more} />;
 }
 const Line = ({ label, children }) => <div className="rv-alert-line"><span>{label}</span><div>{children}</div></div>;
 
@@ -208,11 +208,15 @@ export function AlertsTab({ shown = true }) {
       {loadErr && <div className="error-msg" role="alert">Could not load the alerts. The list may be old.</div>}
       {(data?.warnings || []).map(w => <div key={w} className="error-msg">{w}</div>)}
 
-      <h3>Waiting ({active.length})</h3>
+      <section>
+      <h3><FoldTitle id="alerts-waiting">Waiting ({active.length})</FoldTitle></h3>
       {data && !active.length && <div className="rv-hint">No alerts are waiting.</div>}
       {active.map(a => row(a, false))}
-      {ended.length > 0 && <h3>Ended</h3>}
-      {ended.map(a => row(a, true))}
+      </section>
+      {ended.length > 0 && <section>
+        <h3><FoldTitle id="alerts-ended" phoneClosed>Ended ({ended.length})</FoldTitle></h3>
+        {ended.map(a => row(a, true))}
+      </section>}
     </div>
   );
 }

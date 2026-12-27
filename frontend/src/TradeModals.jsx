@@ -121,12 +121,12 @@ function ModifyModal({ trade, onClose, onDone }) {
           <div className="form-row" style={{marginBottom:12}}>
             <div className="field" style={{marginBottom:0}}>
               <label>Trigger Price ₹</label>
-              <input type="number" step="0.05" value={triggerPx}
+              <input inputMode="decimal" type="number" step="0.05" value={triggerPx}
                 onChange={e=>setTriggerPx(e.target.value)} />
             </div>
             <div className="field" style={{marginBottom:0}}>
               <label>Quantity</label>
-              <input type="number" min="1" value={qty}
+              <input inputMode="numeric" type="number" min="1" value={qty}
                 onChange={e=>setQty(e.target.value)} />
             </div>
           </div>
@@ -185,7 +185,7 @@ function ModifyModal({ trade, onClose, onDone }) {
         <div className="form-row" style={{marginBottom:4}}>
           <div className="field" style={{marginBottom:0}}>
             <label>Target {mode==='price'?'₹':mode==='pct'?'%':'(pts)'}</label>
-            <input type="number" step={mode==='pct'?'0.1':'0.05'} min="0"
+            <input inputMode="decimal" type="number" step={mode==='pct'?'0.1':'0.05'} min="0"
               value={target} onChange={e=>setTarget(e.target.value)}
               placeholder={mode==='price'
                 ? (trade.target_price ? `current: ${fmt(trade.target_price)}` : 'none')
@@ -193,7 +193,7 @@ function ModifyModal({ trade, onClose, onDone }) {
           </div>
           <div className="field" style={{marginBottom:0}}>
             <label>Stop Loss {mode==='price'?'₹':mode==='pct'?'%':'(pts)'}</label>
-            <input type="number" step={mode==='pct'?'0.1':'0.05'} min="0"
+            <input inputMode="decimal" type="number" step={mode==='pct'?'0.1':'0.05'} min="0"
               value={sl} onChange={e=>setSl(e.target.value)}
               placeholder={mode==='price'
                 ? (trade.sl_price ? `current: ${fmt(trade.sl_price)}` : 'none')
@@ -230,7 +230,7 @@ function ModifyModal({ trade, onClose, onDone }) {
             {isFireLimit && (
               <div className="field" style={{marginBottom:0,marginTop:8}}>
                 <label>Limit Price ₹</label>
-                <input type="number" step="0.05" value={firePrice}
+                <input inputMode="decimal" type="number" step="0.05" value={firePrice}
                   onChange={e=>setFirePrice(e.target.value)}
                   placeholder={triggerPx ? `default: ${triggerPx}` : 'e.g. 1193.00'} />
               </div>
@@ -328,7 +328,7 @@ function PartialExitModal({ trade, onClose, onDone }) {
         {/* Qty */}
         <div className="field">
           <label>{isBuy ? 'Add Quantity' : 'Exit Quantity'}</label>
-          <input type="number" min="1" max={isBuy ? undefined : trade.quantity}
+          <input inputMode="numeric" type="number" min="1" max={isBuy ? undefined : trade.quantity}
             value={qty} onChange={e=>setQty(e.target.value)}
             placeholder={isBuy ? 'e.g. 10' : `1 – ${trade.quantity}`} />
         </div>
@@ -337,7 +337,7 @@ function PartialExitModal({ trade, onClose, onDone }) {
         {isLimit && (
           <div className="field">
             <label>Limit Price ₹</label>
-            <input type="number" step="0.05" value={price} onChange={e=>setPrice(e.target.value)} placeholder="e.g. 258.50" />
+            <input inputMode="decimal" type="number" step="0.05" value={price} onChange={e=>setPrice(e.target.value)} placeholder="e.g. 258.50" />
           </div>
         )}
 
@@ -380,7 +380,7 @@ function TslModal({ trade, onClose, onDone }) {
         <div style={{fontSize:'0.85em',color:'var(--muted)',marginBottom:14}}>
           Current TSL: {trade.trailing_sl_price != null ? inr(trade.trailing_sl_price) : '—'} · Offset: {trade.trailing_sl_offset != null ? inr(trade.trailing_sl_offset) : '—'}
         </div>
-        <div className="field"><label>Trail Offset ₹</label><input type="number" step="0.05" value={offset} onChange={e=>setOffset(e.target.value)} placeholder="e.g. 5.00" /></div>
+        <div className="field"><label>Trail Offset ₹</label><input inputMode="decimal" type="number" step="0.05" value={offset} onChange={e=>setOffset(e.target.value)} placeholder="e.g. 5.00" /></div>
         {err && <div className="error-msg">{err}</div>}
         <div className="modal-actions">
           <button className="btn btn-sm" onClick={onClose} disabled={busy}>Cancel</button>
@@ -509,13 +509,13 @@ function TrackModal({ holding, onClose, onDone }) {
         <div className="form-row" style={{marginBottom:4}}>
           <div className="field" style={{marginBottom:0}}>
             <label>Target {mode==='price'?'₹':mode==='pct'?'%':'(pts from avg)'}</label>
-            <input type="number" step={mode==='pct'?'0.1':'0.05'} min="0" value={target}
+            <input inputMode="decimal" type="number" step={mode==='pct'?'0.1':'0.05'} min="0" value={target}
               onChange={e=>setTarget(e.target.value)}
               placeholder={mode==='price'?'e.g. 2500':mode==='pct'?'e.g. 10':'e.g. 50'} />
           </div>
           <div className="field" style={{marginBottom:0}}>
             <label>Stop Loss {mode==='price'?'₹':mode==='pct'?'%':'(pts from avg)'}</label>
-            <input type="number" step={mode==='pct'?'0.1':'0.05'} min="0" value={sl}
+            <input inputMode="decimal" type="number" step={mode==='pct'?'0.1':'0.05'} min="0" value={sl}
               onChange={e=>setSl(e.target.value)}
               placeholder={mode==='price'?'e.g. 2200':mode==='pct'?'e.g. 5':'e.g. 30'} />
           </div>
@@ -556,12 +556,12 @@ function TrackModal({ holding, onClose, onDone }) {
           <div className="form-row" style={{marginBottom:8}}>
             <div className="field" style={{marginBottom:0}}>
               <label>Qty</label>
-              <input type="number" min="1" value={exitQty} onChange={e=>setExitQty(e.target.value)} />
+              <input inputMode="numeric" type="number" min="1" value={exitQty} onChange={e=>setExitQty(e.target.value)} />
             </div>
             {exitType === 'LIMIT' && (
               <div className="field" style={{marginBottom:0}}>
                 <label>Limit Price ₹</label>
-                <input type="number" step="0.05" value={exitPrice} onChange={e=>setExitPrice(e.target.value)} placeholder={fmt(liveLtp)} />
+                <input inputMode="decimal" type="number" step="0.05" value={exitPrice} onChange={e=>setExitPrice(e.target.value)} placeholder={fmt(liveLtp)} />
               </div>
             )}
           </div>
@@ -661,14 +661,14 @@ function HoldingOrderModal({ holding, onClose, onDone }) {
                 ? `Quantity (max ${maxSell}: ${settledQty} settled${t1Qty>0?` + ${t1Qty} T1`:''})`
                 : 'Quantity'}
             </label>
-            <input type="number" min="1" max={direction==='SELL'?maxSell:undefined}
+            <input inputMode="numeric" type="number" min="1" max={direction==='SELL'?maxSell:undefined}
               value={qty} onChange={e=>setQty(e.target.value)}
               placeholder={direction==='SELL'?`1–${maxSell}`:'e.g. 10'} />
           </div>
           {orderType === 'LIMIT' && (
             <div className="field" style={{marginBottom:0}}>
               <label>Limit Price ₹</label>
-              <input type="number" step="0.05" value={price}
+              <input inputMode="decimal" type="number" step="0.05" value={price}
                 onChange={e=>setPrice(e.target.value)} placeholder={fmt(liveLtp)} />
             </div>
           )}

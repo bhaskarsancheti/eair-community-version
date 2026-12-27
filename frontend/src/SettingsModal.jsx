@@ -1,5 +1,6 @@
 import { PhoneNotifications } from './PhoneNotifications';
 import React, { useState, useEffect, useCallback } from 'react';
+import { FoldTitle } from './ui';
 import { createPortal } from 'react-dom';
 import { api, useShowBrokerTags, useBusyAction } from './utils';
 
@@ -64,7 +65,7 @@ function AccordionSection({ id, title, badge, children }) {
     <section className="rv-card rv-set-card">
       <header className="rv-card-h">
         <span className="rv-card-acc" />
-        <h3 className="rv-card-title">{title}</h3>
+        <h3 className="rv-card-title"><FoldTitle id={`settings-${id}`}>{title}</FoldTitle></h3>
         {badge && <div className="rv-card-right">{badge}</div>}
       </header>
       <div className="rv-card-body">{children}</div>
@@ -84,7 +85,7 @@ function DhanQuotaCard() {
     <section className="rv-card rv-set-card">
       <header className="rv-card-h">
         <span className="rv-card-acc d" style={{background:'var(--brk-d)'}} />
-        <h3 className="rv-card-title">Dhan API usage</h3>
+        <h3 className="rv-card-title"><FoldTitle id="settings-dhan-usage">Dhan API usage</FoldTitle></h3>
         <span className="rv-card-sub">this terminal only · other apps not counted</span>
         <div className="rv-card-right"><button type="button" className="rv-btn" onClick={load}>⟳</button></div>
       </header>
@@ -847,7 +848,7 @@ function SettingsModal({ onClose }) {
 
           <Grid2>
             <Field label={<><CredDot ok={dhanAuto.pin_set} />Trading PIN</>}>
-              <input type="password" value={dhanPin} onChange={e => setDhanPin(e.target.value)}
+              <input inputMode="numeric" type="password" value={dhanPin} onChange={e => setDhanPin(e.target.value)}
                 placeholder={dhanAuto.pin_set ? '(set — enter to change)' : '4–6 digit PIN'} maxLength={6} />
             </Field>
             <Field label={
@@ -955,7 +956,7 @@ function SettingsModal({ onClose }) {
         >
           <Field label="Market protection %">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <input type="number" min="0.1" max="5" step="0.1" value={mktProtPct}
+              <input inputMode="decimal" type="number" min="0.1" max="5" step="0.1" value={mktProtPct}
                 onChange={e => setMktProtPct(e.target.value)} style={{ width: 70 }} />
               <span style={{ fontSize: '0.75em', color: 'var(--muted)' }}>{pctHint}</span>
             </div>
@@ -976,7 +977,7 @@ function SettingsModal({ onClose }) {
           ].map(([label, val, setVal, step, hint]) => (
             <Field key={label} label={label}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <input type="number" min="0" step={step} value={val}
+                <input inputMode="decimal" type="number" min="0" step={step} value={val}
                   onChange={e => setVal(e.target.value)} style={{ width: 110 }} />
                 {!(parseFloat(val) > 0) && (
                   <span style={{ fontSize: '0.72em', fontWeight: 700, color: '#fff',

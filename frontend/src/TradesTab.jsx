@@ -533,6 +533,8 @@ function TradesTab() {
     return a === null || !l || !t.entry_price ? null : a + (t.direction === 'BUY' ? 1 : -1) * (l - t.entry_price) * t.quantity;
   }, 0) : null;
   const show = (sec) => view === 'all' || view === sec;
+  // One section picked, or a search or broker filter on: always open, so no match is hidden
+  const foldId = (sec) => (view === 'all' && !q && !brokerF ? `monitor-${sec}` : undefined);
   const reconcileBtn = (
     <button className="rv-btn" disabled={reconcileBusy}
       title="Ask both brokers for their positions and repair any drift with the monitor"
@@ -609,21 +611,21 @@ function TradesTab() {
       </div>
 
       {show('active') && (
-        <Card title="Active" acc="run" bodyClass={false}
+        <Card title="Active" acc="run" fold={foldId('active')} bodyClass={false}
               sub={<>{active.length}<span className="rv-not-phone"> · SL / target watched tick-by-tick</span>{activePnl !== null && <span className="rv-only-phone"> · live P&L <b className={activePnl >= 0 ? 'rv-pos' : 'rv-neg'}>{rupees(activePnl, { sign: true, decimals: 0 })}</b></span>}</>}>
           {active.length ? table('active', active) : none}
         </Card>
       )}
 
       {show('pending') && (pending.length > 0 || view === 'pending') && (
-        <Card title="Pending" acc="wait" bodyClass={false}
-              sub={`${pending.length} · waiting for trigger — no order placed yet`}>
+        <Card title="Pending" acc="wait" fold={foldId('pending')} bodyClass={false}
+              sub={<>{pending.length} · waiting for trigger<span className="rv-not-phone"> — no order placed yet</span></>}>
           {pending.length ? table('pending', pending) : none}
         </Card>
       )}
 
       {show('closed') && (closed.length > 0 || view === 'closed') && (
-        <Card title="Closed" acc="done" bodyClass={false}
+        <Card title="Closed" acc="done" fold={foldId('closed')} phoneClosed bodyClass={false}
               sub={<>{closed.length}{closed.length ? <> · net <b className={closedPnl >= 0 ? 'rv-pos' : 'rv-neg'}>{rupees(closedPnl, { sign: true, decimals: 0 })}</b>{avgR !== null ? <> · avg <b className={avgR >= 0 ? 'rv-pos' : 'rv-neg'}>{avgR >= 0 ? '+' : ''}{avgR.toFixed(2)}R</b></> : null}</> : null}</>}
               right={<>
                 {/* Date sort toggle — flips between newest-first and oldest-first */}

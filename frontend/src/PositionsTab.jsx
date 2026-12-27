@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { fmt, inr, pnlEl, api, useLtpMap, usePrevCloseMap, useShowBrokerTags, BrokerBadge, liveTickKey } from './utils';
 import { publishDesk } from './desk';
-import { Chip, SideTag, BrokerTag, InstrumentName, RiskBar, FlashNum } from './ui';
+import { Chip, SideTag, BrokerTag, InstrumentName, RiskBar, FlashNum, FoldTitle } from './ui';
 
 /** Amber strip shown when a broker's positions fetch failed (2026-08-03).
  *  Two distinct messages, because the two states need different reactions:
@@ -201,7 +201,7 @@ function PositionsTab() {
       <section className="rv-card" style={{flex:'1 1 auto',minHeight:0}}>
         <header className="rv-card-h">
           <span className="rv-card-acc" />
-          <h3 className="rv-card-title">Positions</h3>
+          <h3 className="rv-card-title"><FoldTitle id="positions">Positions</FoldTitle></h3>
           <span className="rv-card-sub">{positions.length} · {openCount} open</span>
           <div className="rv-card-right">
             <div className="rv-chips">
@@ -393,12 +393,12 @@ function PositionMonitorModal({ pos, existingTrade, onClose, onDone }) {
           </div>
           <label>
             <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>Target Price ₹</span>
-            <input className="input" type="number" value={tgt} onChange={e=>setTgt(e.target.value)}
+            <input inputMode="decimal" className="input" type="number" value={tgt} onChange={e=>setTgt(e.target.value)}
               placeholder="Optional" step="0.05" />
           </label>
           <label>
             <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>Stop-Loss Price ₹</span>
-            <input className="input" type="number" value={sl} onChange={e=>setSl(e.target.value)}
+            <input inputMode="decimal" className="input" type="number" value={sl} onChange={e=>setSl(e.target.value)}
               placeholder="Optional" step="0.05" />
           </label>
           <button className="btn" disabled={busy} onClick={submit} style={{marginTop:4}}>
@@ -460,12 +460,12 @@ function PositionOrderModal({ pos, onClose, onDone }) {
           </div>
           <label>
             <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>Quantity</span>
-            <input className="input" type="number" value={qty} onChange={e=>setQty(e.target.value)} min="1" />
+            <input inputMode="numeric" className="input" type="number" value={qty} onChange={e=>setQty(e.target.value)} min="1" />
           </label>
           {otype === 'LIMIT' && (
             <label>
               <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>Limit Price ₹</span>
-              <input className="input" type="number" value={price} onChange={e=>setPrice(e.target.value)} step="0.05" />
+              <input inputMode="decimal" className="input" type="number" value={price} onChange={e=>setPrice(e.target.value)} step="0.05" />
             </label>
           )}
           <button className={`btn ${dir==='BUY'?'btn-buy':'btn-sell'}`} disabled={busy} onClick={submit} style={{marginTop:4}}>

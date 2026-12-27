@@ -556,7 +556,7 @@ function ReplayPanel() {
             ].map(([lbl, val, setVal]) => (
               <div key={lbl}>
                 <div style={{fontSize:'0.74em',color:'var(--muted)',marginBottom:3}}>{lbl}</div>
-                <input type="number" step="0.05" className="form-input"
+                <input inputMode="decimal" type="number" step="0.05" className="form-input"
                   value={val} onChange={e => setVal(e.target.value)}
                   style={{width:'100%', background:'var(--surface)', color:'var(--fg)',
                           border:'1px solid var(--border)', borderRadius:4, padding:'4px 8px'}} />
@@ -574,7 +574,7 @@ function ReplayPanel() {
             </div>
             <div>
               <div style={{fontSize:'0.74em',color:'var(--muted)',marginBottom:3}}>Quantity</div>
-              <input type="number" min="1" className="form-input" value={qty}
+              <input inputMode="numeric" type="number" min="1" className="form-input" value={qty}
                 onChange={e => setQty(e.target.value)}
                 style={{width:'100%', background:'var(--surface)', color:'var(--fg)',
                         border:'1px solid var(--border)', borderRadius:4, padding:'4px 8px'}} />

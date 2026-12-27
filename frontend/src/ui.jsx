@@ -146,13 +146,29 @@ export function Segmented({ options, value, onChange, side = false, size, classN
 }
 
 /* ── Card ──────────────────────────────────────────────────────────────── */
-export function Card({ title, sub, acc, right, children, bodyClass, style, className }) {
+/** Section title that opens and closes its section; the choice is kept on this device.
+ *  The hiding is CSS (.rv-fold in revamp.css), so nothing inside is unmounted. */
+export function FoldTitle({ id, phoneClosed = false, children }) {
+  const key = `eair-fold-${id}`;
+  const [open, setOpen] = useState(() => {
+    try { const v = localStorage.getItem(key); if (v) return v === 'open'; } catch { /* storage off */ }
+    return !(phoneClosed && window.innerWidth <= 768);
+  });
+  const flip = () => {
+    try { localStorage.setItem(key, open ? 'closed' : 'open'); } catch { /* storage off */ }
+    setOpen(!open);
+  };
+  return <button type="button" className="rv-fold" aria-expanded={open} onClick={flip}>{children}</button>;
+}
+
+/** fold: id of a section that can close (optional) */
+export function Card({ title, sub, acc, right, children, bodyClass, style, className, fold, phoneClosed }) {
   return (
     <section className={cx('rv-card', className)} style={style}>
       {(title || right) && (
         <header className="rv-card-h">
           <span className={cx('rv-card-acc', acc)} />
-          {title && <h3 className="rv-card-title">{title}</h3>}
+          {title && <h3 className="rv-card-title">{fold ? <FoldTitle key={fold} id={fold} phoneClosed={phoneClosed}>{title}</FoldTitle> : title}</h3>}
           {sub && <span className="rv-card-sub">{sub}</span>}
           {right && <div className="rv-card-right">{right}</div>}
         </header>

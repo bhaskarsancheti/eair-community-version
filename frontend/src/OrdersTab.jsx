@@ -133,13 +133,13 @@ function ModifyDialog({ order, onClose, onDone }) {
 
         <div className="field" style={{marginBottom:10}}>
           <label>Limit price ₹</label>
-          <input type="number" step="0.05" value={price}
+          <input inputMode="decimal" type="number" step="0.05" value={price}
                  onChange={e=>setPrice(e.target.value)} placeholder="unchanged" />
         </div>
 
         <div className="field" style={{marginBottom:6}}>
           <label>Total quantity</label>
-          <input type="number" min={filled || 1} value={quantity}
+          <input inputMode="numeric" type="number" min={filled || 1} value={quantity}
                  onChange={e=>setQuantity(e.target.value)} placeholder="unchanged" />
         </div>
         <div style={{fontSize:'calc(11px * var(--fs, 1))', color:'var(--muted)', marginBottom:14}}>

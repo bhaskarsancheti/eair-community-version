@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useContext, createContext } from 'r
 import { fmt, inr, pill, api, useLtpMap, useBusyAction, BrokerInfoContext, liveTickKey } from './utils';
 import { useDesk } from './desk';
 import { triggerDistance, eventTone, eventNeedsAttention } from './semantic';
-import { SideTag, BrokerTag, InstrumentName } from './ui';
+import { SideTag, BrokerTag, InstrumentName, FoldTitle } from './ui';
 
 const OrderCtx = React.createContext(null);
 
@@ -518,13 +518,13 @@ function OrderFormPanel({ popup = false }) {
           <div className="rv-row">
             <div className="rv-field">
               <span title="Optional. Leave blank to place now; set it to wait for the price.">Trigger ₹ <em>optional</em></span>
-              <input className="rv-input rv-num" type="number" step="0.05" value={triggerPrice}
+              <input inputMode="decimal" className="rv-input rv-num" type="number" step="0.05" value={triggerPrice}
                      onChange={e=>handleTriggerPriceChange(e.target.value)} placeholder="place now" />
             </div>
             {orderType === 'LIMIT' ? (
               <div className="rv-field">
                 <span>Broker limit ₹</span>
-                <input className="rv-input rv-num" type="number" step="0.05" value={brokerPrice} onChange={e=>setBrokerPrice(e.target.value)} />
+                <input inputMode="decimal" className="rv-input rv-num" type="number" step="0.05" value={brokerPrice} onChange={e=>setBrokerPrice(e.target.value)} />
               </div>
             ) : (
               <div className="rv-field">
@@ -548,11 +548,11 @@ function OrderFormPanel({ popup = false }) {
           <div className="rv-row">
             <div className="rv-field">
               <span>Qty</span>
-              <input id="rv-ticket-qty" className="rv-input rv-num" type="number" min="1" value={quantity} onChange={e => onQtyChange(e.target.value)} />
+              <input inputMode="numeric" id="rv-ticket-qty" className="rv-input rv-num" type="number" min="1" value={quantity} onChange={e => onQtyChange(e.target.value)} />
             </div>
             <div className="rv-field">
               <span>Approx ₹</span>
-              <input className="rv-input rv-num" type="number" value={amount} onChange={e => onAmountChange(e.target.value)}
+              <input inputMode="decimal" className="rv-input rv-num" type="number" value={amount} onChange={e => onAmountChange(e.target.value)}
                 placeholder={liveLtp ? 'amount' : 'pick a symbol'} />
             </div>
           </div>
@@ -570,12 +570,12 @@ function OrderFormPanel({ popup = false }) {
             </div>
             <div className="rv-field">
               <span>Target {tgtSlMode==='price'?'₹':tgtSlMode==='pct'?'%':'pts'}</span>
-              <input className={`rv-input rv-num ${target ? 'tgt' : ''}`} type="number" step={tgtSlMode==='pct'?'0.1':'0.05'} min="0"
+              <input inputMode="decimal" className={`rv-input rv-num ${target ? 'tgt' : ''}`} type="number" step={tgtSlMode==='pct'?'0.1':'0.05'} min="0"
                 value={target} onChange={e=>setTarget(e.target.value)} placeholder="optional" />
             </div>
             <div className="rv-field">
               <span>SL {tgtSlMode==='price'?'₹':tgtSlMode==='pct'?'%':'pts'}</span>
-              <input className={`rv-input rv-num ${sl ? 'stop' : ''}`} type="number" step={tgtSlMode==='pct'?'0.1':'0.05'} min="0"
+              <input inputMode="decimal" className={`rv-input rv-num ${sl ? 'stop' : ''}`} type="number" step={tgtSlMode==='pct'?'0.1':'0.05'} min="0"
                 value={sl} onChange={e=>setSl(e.target.value)} placeholder="optional" />
             </div>
           </div>
@@ -618,11 +618,11 @@ function OrderFormPanel({ popup = false }) {
                   <div className="rv-row">
                     <div className="rv-field">
                       <span>Chunk size</span>
-                      <input className="rv-input rv-num" type="number" min="1" value={chunkSize} onChange={e => setChunkSize(e.target.value)} placeholder="e.g. 100" />
+                      <input inputMode="numeric" className="rv-input rv-num" type="number" min="1" value={chunkSize} onChange={e => setChunkSize(e.target.value)} placeholder="e.g. 100" />
                     </div>
                     <div className="rv-field">
                       <span title="0 = next chunk fires right after the previous one fills">Interval (sec)</span>
-                      <input className="rv-input rv-num" type="number" min="0" value={iceInterval} onChange={e => setIceInterval(e.target.value)} placeholder="0 = on fill" />
+                      <input inputMode="numeric" className="rv-input rv-num" type="number" min="0" value={iceInterval} onChange={e => setIceInterval(e.target.value)} placeholder="0 = on fill" />
                     </div>
                     {chunkSize && quantity && parseInt(chunkSize) > 0 && (
                       <div className="rv-hint" style={{flexBasis:'100%'}}>{Math.ceil(parseInt(quantity) / parseInt(chunkSize))} legs total · 0 s = next chunk on fill</div>
@@ -633,7 +633,7 @@ function OrderFormPanel({ popup = false }) {
                 <div className="rv-row">
                   <div className="rv-field">
                     <span>Time in force</span>
-                    <input className="rv-input rv-num" type="number" min="1" value={tif} onChange={e=>setTif(e.target.value)} placeholder="off" />
+                    <input inputMode="numeric" className="rv-input rv-num" type="number" min="1" value={tif} onChange={e=>setTif(e.target.value)} placeholder="off" />
                   </div>
                   <div className="rv-field">
                     <span>Unit</span>
@@ -740,7 +740,7 @@ function OrderTicketPanel() {
       <section className="rv-card">
         <header className="rv-card-h">
           <span className="rv-card-acc wait" />
-          <h3 className="rv-card-title">Waiting for trigger</h3>
+          <h3 className="rv-card-title"><FoldTitle id="trade-waiting">Waiting for trigger</FoldTitle></h3>
           <span className="rv-card-sub">{pending.length}</span>
         </header>
         <div className="rv-card-body" style={{display:'flex',flexDirection:'column',gap:12}}>
@@ -774,7 +774,7 @@ function OrderTicketPanel() {
       <section className="rv-card">
         <header className="rv-card-h">
           <span className="rv-card-acc bad" />
-          <h3 className="rv-card-title">Alerts today</h3>
+          <h3 className="rv-card-title"><FoldTitle id="trade-alerts">Alerts today</FoldTitle></h3>
           <span className="rv-card-sub">{alerts.length ? `latest ${alerts.length}` : ''}</span>
         </header>
         <div className="rv-feed">
@@ -874,15 +874,15 @@ function PositionSizerPanel() {
       </div>
       <div className="rv-row">
         <div className="rv-field"><span>Entry ₹</span>
-          <input className="rv-input rv-num" type="number" step="0.05" placeholder="1450" value={entry} onChange={e=>setEntry(e.target.value)} /></div>
+          <input inputMode="decimal" className="rv-input rv-num" type="number" step="0.05" placeholder="1450" value={entry} onChange={e=>setEntry(e.target.value)} /></div>
         <div className="rv-field"><span>Stop ₹</span>
-          <input className="rv-input rv-num" type="number" step="0.05" placeholder="1420" value={sl} onChange={e=>setSl(e.target.value)} /></div>
+          <input inputMode="decimal" className="rv-input rv-num" type="number" step="0.05" placeholder="1420" value={sl} onChange={e=>setSl(e.target.value)} /></div>
       </div>
       <div className="rv-row">
         <div className="rv-field"><span>Target ₹ <em>optional</em></span>
-          <input className="rv-input rv-num" type="number" step="0.05" placeholder="1510" value={target} onChange={e=>setTarget(e.target.value)} /></div>
+          <input inputMode="decimal" className="rv-input rv-num" type="number" step="0.05" placeholder="1510" value={target} onChange={e=>setTarget(e.target.value)} /></div>
         <div className="rv-field"><span title="F&O lot size — also sent with the order so the server checks qty is whole lots">Lot size</span>
-          <input className="rv-input rv-num" type="number" step="1" min="1" placeholder="1" value={lotSize} onChange={e=>setLotSize(e.target.value)} /></div>
+          <input inputMode="numeric" className="rv-input rv-num" type="number" step="1" min="1" placeholder="1" value={lotSize} onChange={e=>setLotSize(e.target.value)} /></div>
       </div>
       <div className="rv-seg sm" role="group" aria-label="Risk mode">
         <button type="button" className={mode==='pct'?'on':''} onClick={()=>setMode('pct')}>% of capital</button>
@@ -891,16 +891,16 @@ function PositionSizerPanel() {
       {mode === 'pct' ? (
         <div className="rv-row">
           <div className="rv-field"><span>Capital ₹</span>
-            <input className="rv-input rv-num" type="number" step="10000" placeholder="500000" value={capital} onChange={e=>setCapital(e.target.value)} /></div>
+            <input inputMode="decimal" className="rv-input rv-num" type="number" step="10000" placeholder="500000" value={capital} onChange={e=>setCapital(e.target.value)} /></div>
           <div className="rv-field"><span>Risk %</span>
-            <input className="rv-input rv-num" type="number" step="0.1" min="0.1" max="5" placeholder="1" value={riskPct} onChange={e=>setRiskPct(e.target.value)} /></div>
+            <input inputMode="decimal" className="rv-input rv-num" type="number" step="0.1" min="0.1" max="5" placeholder="1" value={riskPct} onChange={e=>setRiskPct(e.target.value)} /></div>
         </div>
       ) : (
         <div className="rv-row">
           <div className="rv-field"><span>Risk ₹</span>
-            <input className="rv-input rv-num" type="number" step="100" placeholder="2000" value={riskAmt} onChange={e=>setRiskAmt(e.target.value)} /></div>
+            <input inputMode="decimal" className="rv-input rv-num" type="number" step="100" placeholder="2000" value={riskAmt} onChange={e=>setRiskAmt(e.target.value)} /></div>
           <div className="rv-field"><span>Capital ₹ <em>cap</em></span>
-            <input className="rv-input rv-num" type="number" step="10000" placeholder="500000" value={capital} onChange={e=>setCapital(e.target.value)} /></div>
+            <input inputMode="decimal" className="rv-input rv-num" type="number" step="10000" placeholder="500000" value={capital} onChange={e=>setCapital(e.target.value)} /></div>
         </div>
       )}
       <div style={{display:'flex',gap:8}}>

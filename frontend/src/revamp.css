@@ -807,3 +807,20 @@ tr.rv-subrow td { background: var(--faint); border-bottom-style: dashed; }
 .rv-phone-list > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .rv-phone-list small { display: block; color: var(--muted); }
 .rv-phone.corner { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; background: var(--surface); z-index: 50; }
+
+/* ── Sections that open and close (FoldTitle in ui.jsx) ───────────────── */
+.rv-card-h:has(.rv-fold), .rv-alerts h3:has(> .rv-fold) { position: relative; }
+.rv-fold { all: unset; cursor: pointer; font: inherit; color: inherit; }
+.rv-fold::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 9px 3px 2px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .12s; }
+.rv-fold[aria-expanded="false"]::before { transform: translateX(-1px) translateY(2px) rotate(-45deg); }
+.rv-fold::after { content: ""; position: absolute; inset: 0; } /* the whole header takes the tap */
+.rv-fold:focus-visible::after { outline: 2px solid var(--buy); outline-offset: -2px; }
+.rv-card-h:has(.rv-fold) .rv-card-right > * { position: relative; z-index: 1; }
+.rv-card:has(> .rv-card-h .rv-fold[aria-expanded="false"]) { flex: none !important; }
+.rv-card:has(> .rv-card-h .rv-fold[aria-expanded="false"]) > :not(.rv-card-h),
+.rv-card:has(> .rv-card-h .rv-fold[aria-expanded="false"]) ~ .pos-cards-mobile,
+.rv-card-h:has(.rv-fold[aria-expanded="false"]) .rv-card-right > :is(.rv-btn, .rv-chips),
+.rv-alerts section:has(> h3 > .rv-fold[aria-expanded="false"]) > :not(h3) { display: none !important; }
+.rv-card-h:has(.rv-fold[aria-expanded="false"]) { border-bottom: 0; }
+.rv-alerts section { display: flex; flex-direction: column; gap: 8px; }
+.rv-alerts section h3 { padding: 8px 0; margin-top: 4px; }
