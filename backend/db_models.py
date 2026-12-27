@@ -135,6 +135,24 @@ class IcebergOrder(Base):
     updated_at            = Column(String, default=lambda: _now(), onupdate=lambda: _now())
 
 
+class PriceAlert(Base):
+    """A level to be told about. Sends a message only; never linked to a trade or an order."""
+    __tablename__ = "price_alerts"
+
+    id            = Column(Integer, primary_key=True, autoincrement=True)
+    exchange      = Column(String, nullable=False)
+    tradingsymbol = Column(String, nullable=False)
+    price         = Column(Float, nullable=False)
+    direction     = Column(String)                    # ABOVE | BELOW; None until a price has been seen
+    status        = Column(String, nullable=False, default="ACTIVE", index=True)   # ACTIVE | FIRED
+    created_at    = Column(String, default=lambda: _now())
+    fired_at      = Column(String)
+    fired_price   = Column(Float)
+    notified      = Column(Integer, nullable=False, default=0)
+    seen_high     = Column(Float)                     # day's high / low at the last look
+    seen_low      = Column(Float)
+
+
 class HealthSnapshot(Base):
     """Point-in-time health score saved every 15 minutes."""
     __tablename__ = "health_snapshots"

@@ -82,6 +82,7 @@ from background import (
     run_dhan_relogin_loop,
     run_dhan_auth_watchdog_loop,
     run_dhan_feed_check_loop,
+    run_price_alert_loop,
     run_zerodha_relogin_loop,
     run_zerodha_auth_watchdog_loop,
 )
@@ -95,6 +96,7 @@ from routers import firstock as firstock_router
 import firstock_session
 from routers import risk      as risk_router
 from routers import webhook   as webhook_router
+from routers import alerts    as alerts_router
 # Charts is UI-only: a missing/broken charts module disables the Charts tab
 # instead of crashing the trading backend.
 try:
@@ -580,6 +582,7 @@ async def lifespan(app: FastAPI):
     _make_task(_premarket_alert_loop(),                   "premarket_alert")
     # 09:00 IST on trading days: warn once if the Dhan live feed is still down.
     _make_task(run_dhan_feed_check_loop(),                "dhan_feed_check")
+    _make_task(run_price_alert_loop(),                   "price_alerts")
     _make_task(run_day_close_sl_loop(),                   "day_close_sl")
     # Daily Dhan token refresh so a long-running server never sits on an
     # expired token. Only active when DHAN_AUTO_LOGIN is on.
@@ -784,7 +787,7 @@ async def lifespan(app: FastAPI):
 # ── App ───────────────────────────────────────────────────────────────────────
 
 # The interactive API docs are off: their page loads scripts from a public CDN.
-app = FastAPI(title="EAIR", version="1.1.2", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="EAIR", version="1.2.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 # ── Global exception handler ──────────────────────────────────────────────────
@@ -901,6 +904,7 @@ if settings.FIRSTOCK_ENABLED:   # hidden by default; its UI hides itself on 404
     app.include_router(firstock_router.router)
 app.include_router(risk_router.router)
 app.include_router(webhook_router.router)
+app.include_router(alerts_router.router)
 if charts_router is not None:
     app.include_router(charts_router.router)
 

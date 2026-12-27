@@ -125,6 +125,8 @@ kite_client.get_positions = lambda *a, **k: [dict(p) for p in KITE_POSITIONS]
 kite_client.get_holdings  = lambda *a, **k: [dict(h) for h in KITE_HOLDINGS]
 kite_client.get_orders    = lambda *a, **k: [dict(o) for o in KITE_ORDERS]
 kite_client.get_trades    = lambda *a, **k: []
+kite_client.get_ohlc_by_symbol = lambda keys: {k: {"last_price": LTP_BY_SYMBOL[k.split(':')[1]], "high": 0, "low": 0, "close": 0}
+                                              for k in keys if k.split(':')[1] in LTP_BY_SYMBOL}
 dhan_client.get_positions = lambda *a, **k: [dict(p) for p in DHAN_POSITIONS]
 dhan_client.get_holdings  = lambda *a, **k: [dict(h) for h in DHAN_HOLDINGS]
 dhan_client.get_orders    = lambda *a, **k: [dict(o) for o in DHAN_ORDERS]

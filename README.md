@@ -34,7 +34,7 @@ one screen across both brokers.
 ### One desk, two brokers
 - Zerodha (Kite Connect) and Dhan, both live. (Firstock login exists but is hidden until it can trade;
   set `FIRSTOCK_ENABLED=True` to try it.)
-- **Equity only:** NSE and BSE cash stocks (intraday and delivery). Futures and options are not supported.
+- **Equity only:** NSE and BSE cash stocks (intraday and delivery). Futures and options orders are not supported (price alerts work on them).
 - Route each order to the active broker, a specific broker, or **both at once**.
 - Header chips show each broker's connection state; the active one is the routing switch.
 - Strict broker isolation: one broker's prices, positions and orders are never used for the other.
@@ -60,6 +60,7 @@ one screen across both brokers.
 | **Orders** — working / executed / rejected / trade history across both brokers; modify, cancel, convert to market; rejection reasons shown | ![Orders](docs/screenshots/03_orders.png) |
 | **Holdings** — invested, current, total and today's P&L, portfolio share, filters, track or mark as investment | ![Holdings](docs/screenshots/04_holdings.png) |
 | **Charts** — candles for every open position with entry, stop and target lines, 5m–1D | ![Charts](docs/screenshots/05_charts.png) |
+| **Alerts** — one Telegram message when a stock, index, future or option touches your price; never places an order; needs Zerodha and Telegram | |
 | **Logs** — every event, filterable (needs attention, trades, orders, broker feed, auth), full-day TSV export | ![Logs](docs/screenshots/06_logs.png) |
 | **System** — health score, active issues, trigger latency, error patterns, debug report | ![System](docs/screenshots/07_system.png) |
 | **Settings** — brokers, risk limits, alerts, display, security, in one drawer | ![Settings](docs/screenshots/08_settings.png) |
@@ -76,7 +77,7 @@ Seven themes are built in: light (shown), dark, indigo, silver, mono, Kite and K
 ### Reliability and automation
 - Daily auto-login: Dhan via PIN + TOTP, Zerodha via a headless browser (optional).
 - Token watchdogs, rate-limit back-off, a Dhan API quota ledger, broker reconciliation and drift detection.
-- Telegram alerts for stop/target hits, failed logins and feed problems.
+- Telegram alerts for stop/target hits, prices you choose, failed logins and feed problems.
 - TradingView webhook signals (rate-limited, de-duplicated, secret-protected).
 
 ### Security

@@ -6,11 +6,11 @@ import { useDesk, monitorCounts } from './desk';
 import { Kpi, Meter } from './ui';
 import { rupees } from './semantic';
 
-// Trade · Monitor | Orders · Holdings | Charts | Logs · System
+// Trade · Monitor | Orders · Holdings | Charts · Alerts | Logs · System
 const NAV_GROUPS = [
   [{ id: 'trade', label: 'Trade' }, { id: 'trades', label: 'Monitor' }],
   [{ id: 'orders', label: 'Orders' }, { id: 'holdings', label: 'Holdings' }],
-  [{ id: 'charts', label: 'Charts' }],
+  [{ id: 'charts', label: 'Charts' }, { id: 'alerts', label: 'Alerts' }],
   [{ id: 'logs', label: 'Logs' }, { id: 'system', label: 'System' }],
 ];
 

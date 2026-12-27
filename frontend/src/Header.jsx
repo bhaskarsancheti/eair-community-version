@@ -154,7 +154,7 @@ function Header({ ticker, onRelogin, onSettings, brokerInfo = { active: 'zerodha
       <div className="logo">
         <span className="logo-glyph" aria-hidden="true">☀</span>
         <span className="logo-name">EAIR</span>
-        <span className="logo-sub">v1.1</span>
+        <span className="logo-sub">v1.2</span>
       </div>
 
       {nav}
@@ -273,7 +273,7 @@ function Header({ ticker, onRelogin, onSettings, brokerInfo = { active: 'zerodha
       </div>
       {showAiDebug && <AiDebugModal onClose={() => setShowAiDebug(false)} />}
 
-      <button type="button" className="rv-btn rv-kbtn hide-mobile" title="Command palette (Ctrl/⌘+K) · B buy · S sell · F2 symbol · 1–7 tabs"
+      <button type="button" className="rv-btn rv-kbtn hide-mobile" title="Command palette (Ctrl/⌘+K) · B buy · S sell · F2 symbol · 1–8 tabs"
         aria-label="Command palette"
         onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}>⌘K</button>
       <button type="button" className="rv-btn icon" onClick={onSettings} title="Settings" aria-label="Settings">⚙</button>

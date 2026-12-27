@@ -757,3 +757,14 @@ tr.rv-subrow td { background: var(--faint); border-bottom-style: dashed; }
 [data-theme^="kite"] .rv-set-tabs > button.on { background: transparent; color: var(--k-accent); }
 [data-theme^="kite"] .rv-card { border-radius: 4px; }
 [data-theme^="kite"] .rv-palette, [data-theme^="kite"] .modal, [data-theme^="kite"] .rv-drawer { box-shadow: var(--k-pop); }
+
+/* ── Price alerts ─────────────────────────────────────────────────────── */
+.rv-alerts { max-width: 640px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; }
+.rv-alerts h3 { margin: 12px 0 0; font-size: 13px; }
+.rv-alert-form { display: grid; grid-template-columns: minmax(0, 1fr) 84px 110px auto; gap: 8px; }
+.rv-alert-form .rv-btn { justify-content: center; height: auto; }
+.rv-alert-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.rv-alert-row .rv-num { text-align: right; }
+.rv-alert-row small { display: block; color: var(--muted); font-size: 11px; }
+.rv-alert-row.done { color: var(--muted); }
+@media (max-width: 520px) { .rv-alert-form { grid-template-columns: minmax(0, 1fr) 84px; } }

@@ -87,6 +87,7 @@ export const TABS = [
   { id: 'charts',   label: 'Charts',   key: '5' },
   { id: 'logs',     label: 'Logs',     key: '6' },
   { id: 'system',   label: 'System',   key: '7' },
+  { id: 'alerts',   label: 'Alerts',   key: '8' },
 ];
 const THEMES = [
   { id: 'dark', label: 'Dark' }, { id: 'light', label: 'Light' }, { id: 'indigo', label: 'Indigo' },

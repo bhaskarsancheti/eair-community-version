@@ -541,6 +541,37 @@ def get_holdings() -> list:
     return get_kite().holdings()
 
 
+def get_ohlc_by_symbol(keys: list) -> dict:
+    """
+    Last price with the day's high and low, for price alerts. keys: 'EXCHANGE:SYMBOL' strings.
+    Returns {key: {"last_price", "high", "low", "close"}} for the keys that resolved; {} when Zerodha can't be asked.
+    Shares get_ltps_by_symbol's pause while the daily token is dead.
+    """
+    if not keys:
+        return {}
+    try:
+        kite = get_kite()
+        tok = getattr(kite, "access_token", None)
+        b = _ltp_token_backoff
+        if not tok or (tok == b["token"] and time.time() < b["until"]):
+            return {}
+        out = {}
+        for i in range(0, len(keys), 500):
+            for k, v in kite.ohlc(keys[i:i + 500]).items():
+                if v.get("last_price"):
+                    o = v.get("ohlc") or {}
+                    out[k] = {"last_price": v["last_price"], "high": o.get("high") or 0, "low": o.get("low") or 0,
+                              "close": o.get("close") or 0}
+        return out
+    except Exception as e:
+        from kiteconnect.exceptions import TokenException
+        if isinstance(e, TokenException):
+            _ltp_token_backoff.update(token=getattr(_kite, "access_token", None), until=time.time() + 60)
+        else:
+            logger.warning(f"get_ohlc_by_symbol error: {e}")
+        return {}
+
+
 def get_ltps_by_symbol(keys: list) -> dict:
     """
     Batch LTP fetch. keys is a list of 'EXCHANGE:SYMBOL' strings.

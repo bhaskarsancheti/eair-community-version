@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+**New**
+- Price alerts. Set a price for a stock, index, future or option in the new Alerts tab (key 8). EAIR watches it on your server and sends one Telegram message when the price is touched, from above or below; then the alert ends. It works with your browser closed.
+- An alert never places an order.
+- `/static/index.html#alerts` on your own EAIR address opens the alerts alone in a small window, for a bookmark or your own chart shortcut.
+
+**Good to know**
+- Alerts need a Zerodha login and Telegram (Settings, Alerts). They use Zerodha's prices only and are watched from 09:15 to 15:30 on trading days.
+- If alerts are waiting and prices can't be read for 5 minutes, you get a Telegram warning, at most once a day.
+- Orders are still for NSE and BSE stocks only.
+
 ## 1.1.2
 
 **New**

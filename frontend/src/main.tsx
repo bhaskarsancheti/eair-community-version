@@ -18,6 +18,7 @@ import './revamp.css';
 import { MainNav, KpiStrip } from './DeskChrome';
 import { UiKit } from './UiKit';
 import { TicketWindow, isTicketWindow } from './TicketWindow';
+import { AlertsTab, AlertsWindow, isAlertsWindow } from './AlertsTab';
 import { Toaster, CommandPalette, useGlobalShortcuts, toastFromWs } from './CommandBar';
 
 function App() {
@@ -221,6 +222,7 @@ function App() {
         <div className={`pane ${tab==='orders'     ?'active':''}`}><OrdersTab /></div>
         <div className={`pane ${tab==='trades'     ?'active':''}`}><TradesTab /></div>
         <div className={`pane ${tab==='charts'     ?'active':''}`}><ChartsTab /></div>
+        <div className={`pane ${tab==='alerts'     ?'active':''}`}><AlertsTab shown={tab === 'alerts'} /></div>
         <div className={`pane ${tab==='logs'       ?'active':''}`}><LogsTab /></div>
         <div className={`pane ${tab==='system'     ?'active':''}`}><SystemTab /></div>
       </div>
@@ -235,6 +237,7 @@ function App() {
         ];
         const MORE = [
           { id: 'charts',    label: 'Charts',    icon: '▤' },
+          { id: 'alerts',    label: 'Alerts',    icon: '◔' },
           { id: 'logs',      label: 'Logs',      icon: '≋' },
           { id: 'system',    label: 'System',    icon: '⬡' },
         ];
@@ -283,4 +286,4 @@ function App() {
 
 
 // #ticket opens only the order ticket, for the small window opened from Kite and Dhan charts.
-createRoot(document.getElementById('root')!).render(isTicketWindow() ? <TicketWindow /> : <App />);
+createRoot(document.getElementById('root')!).render(isTicketWindow() ? <TicketWindow /> : isAlertsWindow() ? <AlertsWindow /> : <App />);

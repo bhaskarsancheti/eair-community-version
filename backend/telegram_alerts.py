@@ -22,6 +22,7 @@ Events sent:
 """
 
 import asyncio
+import html
 import logging
 from typing import Optional
 
@@ -112,6 +113,18 @@ async def test_connection(token: str, chat_id: str) -> bool:
 
 
 # ── Typed event helpers ───────────────────────────────────────────────────────
+
+async def alert_price_touched(exchange: str, symbol: str, level: float, direction: str, price: float) -> bool:
+    """A price alert set by the user. Returns True once Telegram has taken the message."""
+    way = "↑ rose to" if direction == "ABOVE" else "↓ fell to"
+    return await send(f"🔔 <b>{html.escape(symbol)}</b> ({exchange}) {way} ₹{level:,.2f}\n"
+                      f"Now ₹{price:,.2f}. Alert only, no order placed.")
+
+
+async def alert_price_alerts_blind(count: int) -> None:
+    await send(f"⚠️ <b>Price alerts are not being watched</b>\n{count} alert(s) are waiting, but Zerodha gives no "
+               f"prices. Check the Zerodha login in EAIR. They continue by themselves once it is back.")
+
 
 async def alert_waiting_entry(
     symbol: str, direction: str, qty: int,
