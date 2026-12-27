@@ -87,7 +87,7 @@ _auto_login_lock = asyncio.Lock()
 
 _LOGIN_HTML = """<!doctype html><html><head><meta charset="utf-8">
 <title>EAIR — Sign in</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="manifest" href="/static/manifest.json">
 <link rel="icon" type="image/png" href="/static/icon-192.png">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
@@ -97,6 +97,7 @@ _LOGIN_HTML = """<!doctype html><html><head><meta charset="utf-8">
 <meta name="theme-color" content="#020202">
 <style>
   *{box-sizing:border-box}
+  html{touch-action:pan-x pan-y}
   body{margin:0;display:flex;align-items:center;justify-content:center;
        min-height:100vh;background:#0a0a0a;font-family:system-ui,sans-serif}
   .card{background:#111;border:1px solid #1e1e1e;border-radius:12px;
@@ -110,7 +111,7 @@ _LOGIN_HTML = """<!doctype html><html><head><meta charset="utf-8">
         letter-spacing:0.04em}
   input{width:100%;padding:9px 12px;border-radius:6px;
         border:1px solid #2a2a2a;background:#1a1a1a;color:#e2e2e2;
-        font-size:13px;margin-bottom:12px;outline:none}
+        font-size:16px;margin-bottom:12px;outline:none}
   input:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.18)}
   button{width:100%;padding:10px;border-radius:6px;border:none;
          background:#1d4ed8;color:#fff;font-size:13px;font-weight:600;

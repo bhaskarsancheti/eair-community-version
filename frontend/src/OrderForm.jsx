@@ -718,7 +718,7 @@ function OrderTicketPanel() {
           {symbol && liveLtp ? (
             <>
               <div style={{display:'flex',alignItems:'baseline',gap:10}}>
-                <span className="rv-num" style={{fontSize:22,fontWeight:600}}>{inr(liveLtp)}</span>
+                <span className="rv-num" style={{fontSize:'calc(22px * var(--fs, 1))',fontWeight:600}}>{inr(liveLtp)}</span>
                 {chg !== null && <span className={`rv-num ${chg >= 0 ? 'rv-pos' : 'rv-neg'}`}>{chg >= 0 ? '+' : ''}{chg.toFixed(2)}%</span>}
               </div>
               {range !== null && (
@@ -733,7 +733,7 @@ function OrderTicketPanel() {
                 <span>Volume</span><b className="rv-num">{q.volume != null ? Number(q.volume).toLocaleString('en-IN') : '—'}</b>
               </div>
             </>
-          ) : <div className="rv-muted" style={{fontSize:12}}>Pick a symbol in the ticket to see its quote.</div>}
+          ) : <div className="rv-muted" style={{fontSize:'calc(12px * var(--fs, 1))'}}>Pick a symbol in the ticket to see its quote.</div>}
         </div>
       </section>
 
@@ -744,7 +744,7 @@ function OrderTicketPanel() {
           <span className="rv-card-sub">{pending.length}</span>
         </header>
         <div className="rv-card-body" style={{display:'flex',flexDirection:'column',gap:12}}>
-          {pending.length === 0 && <div className="rv-muted" style={{fontSize:12}}>No pending entries.</div>}
+          {pending.length === 0 && <div className="rv-muted" style={{fontSize:'calc(12px * var(--fs, 1))'}}>No pending entries.</div>}
           {pending.map(t => {
             const live = (liveTickKey(t) && ltps[String(liveTickKey(t))]) ?? t.ltp;
             const d = triggerDistance({ direction: t.direction, trigger: t.entry_price, ltp: live, triggerDirection: t.entry_trigger_direction });
@@ -758,7 +758,7 @@ function OrderTicketPanel() {
                   <BrokerTag broker={t.broker} short />
                   <span className="rv-num" style={{marginLeft:'auto'}}>{t.quantity}</span>
                 </div>
-                <div style={{display:'flex',justifyContent:'space-between',fontSize:11.5,marginTop:4}}>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:'calc(11.5px * var(--fs, 1))',marginTop:4}}>
                   <span className="rv-muted rv-num">{placed ? 'order at broker' : d.label}</span>
                   {!placed && <span className="rv-num" style={{color:'var(--wait)'}}>
                     {d.away === null ? 'no LTP' : d.away === 0 ? 'at trigger' : `₹${fmt(d.away)} · ${d.pct}%`}
@@ -778,7 +778,7 @@ function OrderTicketPanel() {
           <span className="rv-card-sub">{alerts.length ? `latest ${alerts.length}` : ''}</span>
         </header>
         <div className="rv-feed">
-          {alerts.length === 0 && <div className="rv-muted" style={{fontSize:12,padding:'12px 14px'}}>Nothing needs attention today.</div>}
+          {alerts.length === 0 && <div className="rv-muted" style={{fontSize:'calc(12px * var(--fs, 1))',padding:'12px 14px'}}>Nothing needs attention today.</div>}
           {alerts.map(a => (
             <div key={a.id} className="rv-feed-row" title={a.payload || ''}>
               <time className="rv-num">{String(a.logged_at).slice(11, 16)}</time>
@@ -918,7 +918,7 @@ function PositionSizerPanel() {
         const lots = result.lot_size > 1;
         return (
           <div className={`rv-sizer-out ${result.capped_by_capital ? 'capped' : ''}`}>
-            {result.capped_by_capital && <div style={{color:'var(--wait)',fontSize:11.5,marginBottom:6}}>⚠ Qty capped — position value would exceed capital</div>}
+            {result.capped_by_capital && <div style={{color:'var(--wait)',fontSize:'calc(11.5px * var(--fs, 1))',marginBottom:6}}>⚠ Qty capped — position value would exceed capital</div>}
             <div className="rv-kv">
               <span>Qty</span><b className="rv-num">{lots ? `${result.recommended_qty} (${result.lots} × ${result.lot_size})` : result.recommended_qty}</b>
               <span>Risk / unit</span><b className="rv-num">₹{inr2(result.risk_per_unit)}</b>

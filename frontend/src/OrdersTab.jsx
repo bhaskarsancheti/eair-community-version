@@ -6,7 +6,7 @@ function brokerTag(broker) {
   const isZ = (broker || '').toLowerCase() === 'zerodha';
   return (
     <span style={{
-      fontSize:'10px', fontWeight:700, letterSpacing:'0.05em',
+      fontSize:'calc(10px * var(--fs, 1))', fontWeight:700, letterSpacing:'0.05em',
       padding:'1px 5px', borderRadius:3, marginLeft:5, verticalAlign:'middle',
       fontFamily:'var(--mono)',
       background: isZ ? 'rgba(82,130,255,0.18)' : 'rgba(255,180,50,0.18)',
@@ -63,7 +63,7 @@ function DegradedBanner({ degraded }) {
       display:'flex', flexDirection:'column', gap:4,
       padding:'8px 12px', borderRadius:6, marginBottom:6,
       border:'1px solid var(--wait)', background:'var(--wait-bg)',
-      color:'var(--text)', fontSize:'13px', lineHeight:1.45,
+      color:'var(--text)', fontSize:'calc(13px * var(--fs, 1))', lineHeight:1.45,
     }}>
       {degraded.map(d => (
         <div key={d.broker}>
@@ -126,7 +126,7 @@ function ModifyDialog({ order, onClose, onDone }) {
         <div style={{fontWeight:700, marginBottom:4}}>
           Modify {order.tradingsymbol}{brokerTag(order.broker)}
         </div>
-        <div style={{fontSize:'12px', color:'var(--muted)', marginBottom:14}}>
+        <div style={{fontSize:'calc(12px * var(--fs, 1))', color:'var(--muted)', marginBottom:14}}>
           {order.transaction_type} · {order.order_type} · {order.quantity} ordered ·{' '}
           {filled} filled · <strong>{pendingQty(order)} working</strong>
         </div>
@@ -142,7 +142,7 @@ function ModifyDialog({ order, onClose, onDone }) {
           <input type="number" min={filled || 1} value={quantity}
                  onChange={e=>setQuantity(e.target.value)} placeholder="unchanged" />
         </div>
-        <div style={{fontSize:'11px', color:'var(--muted)', marginBottom:14}}>
+        <div style={{fontSize:'calc(11px * var(--fs, 1))', color:'var(--muted)', marginBottom:14}}>
           This is the order's <em>total</em> size (filled + working), which is what
           every broker's modify API expects — not the residual.
           {filled > 0 && <> Minimum is {filled}; setting exactly {filled} cancels
@@ -153,9 +153,9 @@ function ModifyDialog({ order, onClose, onDone }) {
 
         <div style={{display:'flex', gap:8, justifyContent:'flex-end'}}>
           <button className="btn btn-sm" onClick={onClose} disabled={busy}
-                  style={{padding:'5px 12px', fontSize:'12px'}}>Cancel</button>
+                  style={{padding:'5px 12px', fontSize:'calc(12px * var(--fs, 1))'}}>Cancel</button>
           <button className="btn btn-sm btn-buy" onClick={submit} disabled={busy}
-                  style={{padding:'5px 12px', fontSize:'12px'}}>
+                  style={{padding:'5px 12px', fontSize:'calc(12px * var(--fs, 1))'}}>
             {busy ? 'Sending…' : 'Modify'}
           </button>
         </div>
@@ -286,32 +286,32 @@ function OrdersTab() {
         <tr className={`${rejected ? 'rv-rej ' : ''}${o.transaction_type === 'SELL' ? 'rv-edge-sell' : 'rv-edge-buy'}`}
             style={{cursor: o.fills?.length ? 'pointer' : 'default'}}
             onClick={() => o.fills?.length && toggleFills(o.order_id)}>
-          <td className="rv-num rv-muted hide-mobile" style={{fontSize:11.5}}>{fmtClock(o.placed_at)}</td>
-          <td>
+          <td className="oc-time rv-num rv-muted hide-mobile" style={{fontSize:'calc(11.5px * var(--fs, 1))'}}>{fmtClock(o.placed_at)}</td>
+          <td className="oc-name">
             <span style={{display:'inline-flex',alignItems:'center',gap:6}}>
               <SideTag side={o.transaction_type} />
               <InstrumentName symbol={o.tradingsymbol} />
               <BrokerTag broker={o.broker} short />
               {o.fills?.length > 0 && (
-                <span className="rv-muted" style={{fontSize:11}} title="Show fills">{expandedFills[o.order_id] ? '▴' : '▾'} {o.fills.length} fill{o.fills.length !== 1 ? 's' : ''}</span>
+                <span className="rv-muted" style={{fontSize:'calc(11px * var(--fs, 1))'}} title="Show fills">{expandedFills[o.order_id] ? '▴' : '▾'} {o.fills.length} fill{o.fills.length !== 1 ? 's' : ''}</span>
               )}
             </span>
           </td>
-          <td className="hide-mobile">
+          <td className="oc-type hide-mobile">
             <span className="rv-tag outline">{o.product}</span>{' '}
-            <span className="rv-muted" style={{fontSize:11.5}}>{o.order_type}{o.trigger_price > 0 ? ` · trg ${fmt(o.trigger_price)}` : ''}</span>
+            <span className="rv-muted" style={{fontSize:'calc(11.5px * var(--fs, 1))'}}>{o.order_type}{o.trigger_price > 0 ? ` · trg ${fmt(o.trigger_price)}` : ''}</span>
           </td>
-          <td className="r-al rv-num">
+          <td data-l="Filled" className="oc-f r-al rv-num">
             {o.filled_quantity > 0
               ? <><b>{o.filled_quantity}</b><span className="rv-muted">/{o.quantity}</span></>
               : <><span className="rv-muted">0/</span>{o.quantity}</>}
           </td>
-          <td className="r-al rv-num" title="Quantity still working at the broker">
+          <td data-l="Working" className="oc-f r-al rv-num" title="Quantity still working at the broker">
             {pend > 0 ? <b style={{color:'var(--wait)'}}>{pend}</b> : <span className="rv-muted">—</span>}
           </td>
-          <td className="r-al rv-num">{o.price > 0 ? fmt(o.price) : <span className="rv-muted">{o.trigger_price > 0 ? `SL ${fmt(o.trigger_price)}` : 'MKT'}</span>}</td>
-          <td className="r-al rv-num">{o.average_price > 0 ? <b>{fmt(o.average_price)}</b> : <span className="rv-muted">—</span>}</td>
-          <td>
+          <td data-l="Price" className="oc-f r-al rv-num">{o.price > 0 ? fmt(o.price) : <span className="rv-muted">{o.trigger_price > 0 ? `SL ${fmt(o.trigger_price)}` : 'MKT'}</span>}</td>
+          <td data-l="Avg fill" className="oc-f r-al rv-num">{o.average_price > 0 ? <b>{fmt(o.average_price)}</b> : <span className="rv-muted">—</span>}</td>
+          <td className="oc-st">
             <OrderStatusTag status={o.status} />
             {o.status_message && (rejected || st.startsWith('CANCEL')) && (
               <div className="rv-sub" style={{color: rejected ? 'var(--bad)' : 'var(--muted)', maxWidth:280, whiteSpace:'normal'}} title={o.status_message}>
@@ -319,10 +319,10 @@ function OrdersTab() {
               </div>
             )}
           </td>
-          <td className="rv-num rv-muted hide-mobile" style={{fontSize:11}} title={o.order_id}>…{String(o.order_id || '').slice(-7)}</td>
-          <td onClick={e=>e.stopPropagation()} style={{whiteSpace:'nowrap'}}>
+          <td className="oc-id rv-num rv-muted hide-mobile" style={{fontSize:'calc(11px * var(--fs, 1))'}} title={o.order_id}>…{String(o.order_id || '').slice(-7)}</td>
+          <td className="oc-act" onClick={e=>e.stopPropagation()} style={{whiteSpace:'nowrap'}}>
             {working && (
-              busy ? <span className="rv-muted" style={{fontSize:11.5}}>{busy}…</span> : (
+              busy ? <span className="rv-muted" style={{fontSize:'calc(11.5px * var(--fs, 1))'}}>{busy}…</span> : (
                 <div className="actions">
                   <button className="rv-btn"
                           title="Change limit price or total quantity"
@@ -341,12 +341,12 @@ function OrdersTab() {
         {expandedFills[o.order_id] && o.fills?.map((f,i) => (
           <tr key={`fill-${i}`} className="rv-subrow">
             <td className="hide-mobile"></td>
-            <td className="rv-muted" style={{paddingLeft:28,fontSize:12}}>↳ fill #{f.trade_id}</td>
-            <td className="hide-mobile rv-muted rv-num" style={{fontSize:11.5}}>{fmtClock(f.fill_time)}</td>
-            <td className="r-al rv-num" style={{fontSize:12}}>{f.quantity}</td>
+            <td className="rv-muted" style={{paddingLeft:28,fontSize:'calc(12px * var(--fs, 1))'}}>↳ fill #{f.trade_id}</td>
+            <td className="hide-mobile rv-muted rv-num" style={{fontSize:'calc(11.5px * var(--fs, 1))'}}>{fmtClock(f.fill_time)}</td>
+            <td className="r-al rv-num" style={{fontSize:'calc(12px * var(--fs, 1))'}}>{f.quantity}</td>
             <td></td>
             <td></td>
-            <td className="r-al rv-num" style={{fontSize:12}}><b>{fmt(f.fill_price)}</b></td>
+            <td className="r-al rv-num" style={{fontSize:'calc(12px * var(--fs, 1))'}}><b>{fmt(f.fill_price)}</b></td>
             <td colSpan={3}></td>
           </tr>
         ))}
@@ -368,7 +368,7 @@ function OrdersTab() {
     { id: 'other',     label: 'Rejected / cancelled', count: otherOrders.length,     dot: rejectedCount ? 'bad' : 'done' },
     { id: 'trades',    label: 'Trade history',        count: allTrades.length },
   ];
-  const empty = (txt) => <div className="rv-muted" style={{padding:16,fontSize:12.5}}>{txt}{brokerF ? ` for ${brokerF === 'dhan' ? 'Dhan' : 'Zerodha'}` : ''}.</div>;
+  const empty = (txt) => <div className="rv-muted" style={{padding:16,fontSize:'calc(12.5px * var(--fs, 1))'}}>{txt}{brokerF ? ` for ${brokerF === 'dhan' ? 'Dhan' : 'Zerodha'}` : ''}.</div>;
 
   return (
     <div className="rv-orders">
@@ -400,7 +400,7 @@ function OrdersTab() {
       )}
 
       <section className="rv-card" style={{flex:'1 1 auto',minHeight:0}}>
-      <div className="tbl-wrap rv-mtable rv-otable" style={{flex:1}}>
+      <div className="tbl-wrap rv-mtable rv-otable rv-cards orders" style={{flex:1}}>
         {section === 'open' && (
           openOrders.length
             ? <table>{orderThead}<tbody>{openOrders.map(renderOrderRow)}</tbody></table>
@@ -426,18 +426,18 @@ function OrdersTab() {
               <tbody>
                 {allTrades.sort((a,b) => new Date(b.fill_time) - new Date(a.fill_time)).map((t, i) => (
                   <tr key={i} className={t.transaction_type === 'SELL' ? 'rv-edge-sell' : 'rv-edge-buy'}>
-                    <td className="rv-num rv-muted hide-mobile" style={{fontSize:11.5}}>{fmtClock(t.fill_time)}</td>
-                    <td>
+                    <td className="oc-time rv-num rv-muted hide-mobile" style={{fontSize:'calc(11.5px * var(--fs, 1))'}}>{fmtClock(t.fill_time)}</td>
+                    <td className="oc-name">
                       <span style={{display:'inline-flex',alignItems:'center',gap:6}}>
                         <SideTag side={t.transaction_type} />
                         <InstrumentName symbol={t.tradingsymbol} />
                         <BrokerTag broker={t.broker} short />
                       </span>
                     </td>
-                    <td className="hide-mobile"><span className="rv-tag outline">{t.product}</span></td>
-                    <td className="r-al rv-num">{t.quantity}</td>
-                    <td className="r-al rv-num"><b>{fmt(t.fill_price)}</b></td>
-                    <td className="rv-num rv-muted hide-mobile" style={{fontSize:11}}>{t.trade_id}</td>
+                    <td className="oc-type hide-mobile"><span className="rv-tag outline">{t.product}</span></td>
+                    <td data-l="Qty" className="r-al rv-num">{t.quantity}</td>
+                    <td data-l="Fill" className="r-al rv-num"><b>{fmt(t.fill_price)}</b></td>
+                    <td className="oc-id rv-num rv-muted hide-mobile" style={{fontSize:'calc(11px * var(--fs, 1))'}}>{t.trade_id}</td>
                   </tr>
                 ))}
               </tbody>

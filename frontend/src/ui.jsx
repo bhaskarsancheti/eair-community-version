@@ -66,7 +66,7 @@ export function InstrumentName({ symbol, exchange, showExchange = false }) {
       </span>
       {p.opt && <Tag tone="opt">{p.opt}</Tag>}
       {p.fut && <Tag tone="opt">FUT</Tag>}
-      {showExchange && exchange && <span className="rv-muted" style={{ fontSize: 10.5 }}>{exchange}</span>}
+      {showExchange && exchange && <span className="rv-muted" style={{ fontSize:'calc(10.5px * var(--fs, 1))' }}>{exchange}</span>}
     </span>
   );
 }
@@ -76,7 +76,7 @@ export function InstrumentName({ symbol, exchange, showExchange = false }) {
  *  right half fills toward target (green ≥70%). Labels show the levels. */
 export function RiskBar({ direction, entry, ltp, sl, tsl, target, width }) {
   const r = riskProximity({ direction, entry, ltp, sl, tsl, target });
-  if (r.stop === null && !target) return <span className="rv-muted" style={{ fontSize: 11 }}>no SL / target</span>;
+  if (r.stop === null && !target) return <span className="rv-muted" style={{ fontSize:'calc(11px * var(--fs, 1))' }}>no SL / target</span>;
   const leftW = `${(r.toStop * 50).toFixed(1)}%`;
   const rightW = `${(r.toTarget * 50).toFixed(1)}%`;
   const title = [

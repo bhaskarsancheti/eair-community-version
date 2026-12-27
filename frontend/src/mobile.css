@@ -22,10 +22,10 @@
   padding: 12px;
 }
 .card-field-label {
-  font-size: 10px; color: var(--muted);
+  font-size: calc(10px * var(--fs, 1)); color: var(--muted);
   text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;
 }
-.card-field-value { font-size: 12px; color: var(--text); }
+.card-field-value { font-size: calc(12px * var(--fs, 1)); color: var(--text); }
 
 /* ── Laptop 14" (≤1280px) ── */
 @media (max-width: 1280px) {
@@ -65,7 +65,7 @@
   .header-overflow-menu.open { display: flex; }
   .header-overflow-menu .btn {
     width: 100%; text-align: left; justify-content: flex-start;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs, 1));
   }
 
   .form-row.three { grid-template-columns: 1fr 1fr; }
@@ -73,7 +73,7 @@
 
 /* ── Phone (≤768px) ── */
 @media (max-width: 768px) {
-  body { font-size: 13px; }
+  body { font-size: calc(13px * var(--fs, 1)); }
   html, body { overflow: auto; }
   #root { height: auto; min-height: 100vh; padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
 
@@ -100,11 +100,11 @@
     flex: 1; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 2px;
     border: none; background: transparent;
-    color: var(--muted); font-size: 10px; padding: 6px 2px;
+    color: var(--muted); font-size: calc(10px * var(--fs, 1)); padding: 6px 2px;
     cursor: pointer; transition: color 0.12s; font-family: inherit;
   }
   .bottom-nav-item.active { color: var(--blue); }
-  .bottom-nav-item .nav-icon { font-size: 18px; line-height: 1; }
+  .bottom-nav-item .nav-icon { font-size: calc(18px * var(--fs, 1)); line-height: 1; }
 
   /* More drawer */
   .more-drawer {
@@ -119,19 +119,19 @@
     align-items: center; gap: 4px; padding: 10px 4px;
     border: 1px solid var(--border); border-radius: var(--radius);
     background: var(--surface2); color: var(--muted);
-    font-size: 11px; cursor: pointer; font-family: inherit;
+    font-size: calc(11px * var(--fs, 1)); cursor: pointer; font-family: inherit;
     min-width: 72px;
   }
   .more-drawer-item.active { color: var(--blue); border-color: var(--blue); }
-  .more-drawer-item .nav-icon { font-size: 20px; }
+  .more-drawer-item .nav-icon { font-size: calc(20px * var(--fs, 1)); }
 
   .content { overflow: visible; }
   .pane { overflow: visible; }
   .pane.active { padding: 12px; }
 
   .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { font-size: 12px; }
-  th { padding: 7px 8px; font-size: 10px; }
+  table { font-size: calc(12px * var(--fs, 1)); }
+  th { padding: 7px 8px; font-size: calc(10px * var(--fs, 1)); }
   td { padding: 7px 8px; }
   .hide-mobile { display: none !important; }
 
@@ -164,7 +164,7 @@
   }
 
   .log-box { max-height: 55vh; font-size: 0.72em; }
-  .ltp-big { font-size: 22px; }
+  .ltp-big { font-size: calc(22px * var(--fs, 1)); }
   .auth-card { padding: 24px 18px; }
   .section-header { flex-wrap: wrap; gap: 8px; }
   .pnl-pos, .pnl-neg { font-weight: 700; }
@@ -172,8 +172,8 @@
 
 /* ── Very small phones (≤380px) ── */
 @media (max-width: 380px) {
-  .bottom-nav-item { font-size: 9px; }
-  .bottom-nav-item .nav-icon { font-size: 16px; }
+  .bottom-nav-item { font-size: calc(9px * var(--fs, 1)); }
+  .bottom-nav-item .nav-icon { font-size: calc(16px * var(--fs, 1)); }
   .logo-glyph { display: none; }
 }
 
@@ -230,3 +230,66 @@
 
 /* ── iPhone app on its side: stay clear of the camera cut-out ── */
 body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+.rv-only-phone { display: none; }
+/* ── Phone: steady page, 10% larger text, cards instead of wide tables (2026-12-27) ──
+   --fs scales every px font size; the computer keeps 1. iPhones zoom in on any box under 16px. */
+@media (max-width: 768px) {
+  :root { --fs: 1.1; }
+  html { overflow: hidden; -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
+  .tbl-wrap, .rv-kpis { overscroll-behavior-x: contain; }
+  .rv-only-phone { display: inline; }
+  .rv-not-phone, .rv-drag-note, .rv-vsep { display: none !important; }
+  .rv-system { width: 100%; min-width: 0; }
+  .rv-system input { min-width: 0; }
+  .rv-chart-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .rv-toolbar { gap: 8px; }
+  .rv-mbar .rv-search { order: 5; flex: 1 0 100%; }
+  .rv-mbar .rv-chips:first-child { flex: 1 0 100%; }
+
+  /* One trade or order = one card; same cells and buttons as the table row. */
+  .rv-cards { overflow: visible !important; }
+  .rv-cards table, .rv-cards tbody { display: block; width: 100%; }
+  .rv-cards thead { display: none; }
+  .rv-cards tr { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 8px; padding: 12px; height: auto; align-content: flex-start; border-bottom: 1px solid var(--border); }
+  .rv-cards tr:last-child { border-bottom: 0; }
+  .rv-cards tr::before { content: ""; flex: 0 0 100%; order: 10; margin-top: -9px; }
+  .rv-cards tr > td, .rv-cards tr:hover > td { display: block; position: static; box-shadow: none !important; background: none !important; border: 0; padding: 0 !important; white-space: normal; text-align: left; }
+  .rv-cards td[data-l]::before { content: attr(data-l); display: block; font-size: calc(10px * var(--fs, 1)); font-weight: 500; color: var(--muted); margin-bottom: 1px; }
+  .rv-cards td[data-l] { flex: 1 1 0; min-width: max-content; order: 20; }
+
+  .rv-cards td.mc-dir { order: 1; } .rv-cards td.mc-symbol { order: 2; }
+  .rv-cards td.mc-typ { order: 3; flex: 1 1 auto; } .rv-cards td.mc-pnl { order: 4; margin-left: auto; font-size: calc(14px * var(--fs, 1)); }
+  .rv-cards.pending .mc-pnl, .rv-cards.pending td.mc-r_mult { display: none; }
+  .rv-cards td.mc-entry { order: 21; } .rv-cards td.mc-exit { order: 22; } .rv-cards td.mc-ltp { order: 23; }
+  .rv-cards td.mc-r_mult { order: 24; } .rv-cards td.mc-ref { order: 26; }
+  .rv-cards.pending td.mc-entry { flex: 1.7 1 0; }
+  .rv-cards td.mc-risk { order: 40; flex: 1 0 100%; } .rv-cards .mc-risk .rv-risk { width: 100% !important; }
+  .rv-cards td.mc-status { order: 41; }
+  .rv-cards tr[data-st=MONITORING] .mc-status, .rv-cards tr[data-st=WAITING_ENTRY] .mc-status, .rv-cards tr[data-st=ORDER_PLACED] td.mc-status { display: none; }
+  .rv-cards.closed td.mc-risk { flex: 1 1 auto; order: 42; } .rv-cards.closed td.mc-closed_at { order: 43; }
+  .rv-cards.closed td.mc-actions { display: none; }
+  .rv-cards .mc-actions, .rv-cards td.oc-act { order: 50; flex: 1 0 100%; }
+  .rv-cards .actions { gap: 8px; } .rv-cards .actions .rv-btn { flex: 1 1 0; min-height: 36px; justify-content: center; text-align: center; white-space: nowrap; }
+  .rv-cards tr.rv-edge-buy { box-shadow: inset 3px 0 0 var(--buy); } .rv-cards tr.rv-edge-sell { box-shadow: inset 3px 0 0 var(--sell); }
+  .rv-cards td .rv-num, .rv-cards td.r-al { text-align: left !important; }
+  .rv-cards.orders tr::after { content: ""; flex: 0 0 100%; order: 40; margin-top: -9px; }
+  .rv-cards td.oc-type { flex: 1 1 60%; font-size: calc(11.5px * var(--fs, 1)); }
+
+  .rv-cards.orders td.hide-mobile { display: block !important; }
+  .rv-cards td.oc-name { order: 1; flex: 1 1 auto; } .rv-cards td.oc-st { order: 2; }
+  .rv-cards td.oc-type { order: 41; } .rv-cards td.oc-time { order: 42; margin-left: auto; } .rv-cards td.oc-id { order: 43; }
+  .rv-cards.orders tr:not(:has(.oc-act .rv-btn)) td.oc-act { display: none; }
+  .rv-cards td[data-l] { align-self: flex-start; }
+  .rv-cards.closed td.mc-status { order: 41; } .rv-cards.closed td.mc-closed_at { order: 42; margin-left: auto; }
+  .rv-cards.closed td.mc-risk { order: 43; flex: 1 1 60%; }
+  .rv-cards.closed td.mc-ref { order: 44; flex: 0 0 auto; align-self: center; } .rv-cards.closed td.mc-ref::before { display: none; }
+  .rv-cards.closed tr::after { content: ""; flex: 0 0 100%; order: 40; margin-top: -9px; }
+}
+/* Also an iPhone on its side, and tablets */
+@media (max-width: 768px), (pointer: coarse) and (max-width: 1024px) {
+  body { touch-action: pan-x pan-y; }
+  input:not([type=checkbox]):not([type=radio]), select, textarea,
+  .rv-input, .field input, .field select { font-size: 16px !important; }
+}

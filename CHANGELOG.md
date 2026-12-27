@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.1
+
+**Better on a phone**
+- Tapping a box no longer zooms the page. The page stays at its normal size and moves only up and down.
+- Text is about 10% larger on the phone. The computer keeps its sizes.
+- Monitor and Orders show each trade or order as a card with its full name, prices, P&L and buttons, instead of a wide table. The Active section shows its total live P&L.
+- Charts show one per row, and an up or down drag over a chart scrolls the page.
+- The System page no longer runs past the edge of the screen in some themes.
+
+**Colours**
+- Grey text is easier to read in the Kite and Kite Dark themes.
+
 ## 1.4.0
 
 **New**

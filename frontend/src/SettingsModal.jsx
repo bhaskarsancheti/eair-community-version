@@ -89,7 +89,7 @@ function DhanQuotaCard() {
         <div className="rv-card-right"><button type="button" className="rv-btn" onClick={load}>⟳</button></div>
       </header>
       <div className="rv-card-body" style={{display:'flex',flexDirection:'column',gap:10}}>
-        {err && <div className="rv-muted" style={{fontSize:12}}>Could not read the quota ledger ({err}).</div>}
+        {err && <div className="rv-muted" style={{fontSize:'calc(12px * var(--fs, 1))'}}>Could not read the quota ledger ({err}).</div>}
         {buckets.map(([b, v]) => {
           const pctH = v.pct_of_limit && v.pct_of_limit.hour;
           const pctD = v.pct_of_limit && v.pct_of_limit.day;
@@ -97,7 +97,7 @@ function DhanQuotaCard() {
           const tone = worst >= 90 ? 'bad' : worst >= 70 ? 'wait' : 'run';
           return (
             <div key={b}>
-              <div style={{display:'flex',justifyContent:'space-between',fontSize:12}}>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:'calc(12px * var(--fs, 1))'}}>
                 <span>{label[b] || b}</span>
                 <span className="rv-num rv-muted">
                   {pctH != null ? `hour ${v.used.hour}/${v.limits.hour} (${pctH}%)` : `${v.used.min}/min`}
@@ -108,7 +108,7 @@ function DhanQuotaCard() {
             </div>
           );
         })}
-        {q && q.note && <div className="rv-muted" style={{fontSize:11}}>{q.note}</div>}
+        {q && q.note && <div className="rv-muted" style={{fontSize:'calc(11px * var(--fs, 1))'}}>{q.note}</div>}
       </div>
     </section>
   );
@@ -1200,7 +1200,7 @@ function SettingsModal({ onClose }) {
         </div>
       )}
       <div className="rv-drawer-h" style={{ borderTop: '1px solid var(--border)', borderBottom: 0, justifyContent: 'flex-end' }}>
-        <span className="rv-muted" style={{ fontSize: 11.5, flex: 1 }}>Save stores the fields on every tab. Login / connect buttons act immediately.</span>
+        <span className="rv-muted" style={{ fontSize:'calc(11.5px * var(--fs, 1))', flex: 1 }}>Save stores the fields on every tab. Login / connect buttons act immediately.</span>
         <button type="button" className="rv-btn" onClick={onClose}>Close</button>
         <button type="button" className="rv-btn pri" disabled={saveBusy} onClick={save}>{saveBusy ? 'Saving…' : 'Save'}</button>
       </div>

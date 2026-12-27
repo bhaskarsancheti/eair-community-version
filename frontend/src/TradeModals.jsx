@@ -203,7 +203,7 @@ function ModifyModal({ trade, onClose, onDone }) {
 
         {/* Resolved price preview for points/% mode */}
         {(tgtCalc || slCalc) && mode !== 'price' && (
-          <div style={{display:'flex',gap:16,marginBottom:10,fontSize:'12px',color:'var(--muted)'}}>
+          <div style={{display:'flex',gap:16,marginBottom:10,fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>
             {tgtCalc && <span>Target → <span style={{color:'var(--green)',fontWeight:600}}>₹{fmt(tgtCalc)}</span></span>}
             {slCalc  && <span>SL → <span style={{color:'var(--red)',fontWeight:600}}>₹{fmt(slCalc)}</span></span>}
             <span style={{flexBasis:'100%',opacity:0.8}}>
@@ -521,7 +521,7 @@ function TrackModal({ holding, onClose, onDone }) {
           </div>
         </div>
         {(tgtCalc || slCalc) && mode !== 'price' && (
-          <div style={{display:'flex',gap:16,marginBottom:10,fontSize:'12px',color:'var(--muted)'}}>
+          <div style={{display:'flex',gap:16,marginBottom:10,fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>
             {tgtCalc && <span>Target → <span style={{color:'var(--green)',fontWeight:600}}>₹{fmt(tgtCalc)}</span></span>}
             {slCalc  && <span>SL → <span style={{color:'var(--red)',fontWeight:600}}>₹{fmt(slCalc)}</span></span>}
           </div>
@@ -675,12 +675,12 @@ function HoldingOrderModal({ holding, onClose, onDone }) {
         </div>
 
         {direction === 'SELL' && btst > 0 && (
-          <div style={{fontSize:'12px',color:'var(--yellow)',marginBottom:8,padding:'6px 8px',background:'var(--yellow-bg)',borderRadius:2}}>
+          <div style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--yellow)',marginBottom:8,padding:'6px 8px',background:'var(--yellow-bg)',borderRadius:2}}>
             ⚠ BTST: {btst} of {q} shares from T1 (not yet settled). Zerodha may charge higher brokerage.
           </div>
         )}
         {direction === 'BUY' && (
-          <div style={{fontSize:'12px',color:'var(--muted)',marginBottom:8}}>
+          <div style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)',marginBottom:8}}>
             Adding to existing position (CNC).
           </div>
         )}

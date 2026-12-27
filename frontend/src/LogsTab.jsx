@@ -131,10 +131,10 @@ function LogsTab() {
         </div>
         <input className="rv-input rv-search" placeholder="Search type, symbol, #trade…" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search logs" />
         <span style={{flex:1}} />
-        <label className="rv-check" style={{fontSize:12,color:'var(--muted)'}}>
+        <label className="rv-check" style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>
           <input type="checkbox" checked={follow} onChange={e=>setFollow(e.target.checked)} /> Follow newest
         </label>
-        <label className="rv-check" style={{fontSize:12,color:'var(--muted)'}}>
+        <label className="rv-check" style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>
           <input type="checkbox" checked={raw} onChange={e=>setRaw(e.target.checked)} /> Raw
         </label>
         <button className="rv-btn" onClick={download} title="Download the entries loaded here (latest 200)">↓ TSV</button>
@@ -181,7 +181,7 @@ function LogsTab() {
               </div>
             );
           })}
-          {!shown.length && <div className="rv-muted" style={{padding:16,fontSize:12.5}}>{logs.length ? 'No entries match this filter.' : 'No log entries yet.'}</div>}
+          {!shown.length && <div className="rv-muted" style={{padding:16,fontSize:'calc(12.5px * var(--fs, 1))'}}>{logs.length ? 'No entries match this filter.' : 'No log entries yet.'}</div>}
         </div>
       </section>
     </div>

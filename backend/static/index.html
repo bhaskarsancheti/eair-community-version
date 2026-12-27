@@ -2,7 +2,7 @@
 <html data-theme="dark">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <link rel="manifest" href="/static/manifest.json">
   <link rel="icon" type="image/png" href="/static/icon-192.png">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
@@ -136,9 +136,9 @@
       --surface2:  #fafafb;
       --border:    #eeeeee;
       --border2:   #dddddd;
-      --text:      #444444;
-      --muted:     #9b9b9b;
-      --dim:       #cccccc;
+      --text:      #333333;
+      --muted:     #747474;
+      --dim:       #999999;
       --green:     #4caf50;
       --green-bg:  #edf7ee;
       --red:       #df514c;
@@ -154,9 +154,9 @@
       --surface2:  #1c1c1c;
       --border:    #232325;
       --border2:   #363636;
-      --text:      #bbbbbb;
-      --muted:     #7a7a7a;
-      --dim:       #4a4a4a;
+      --text:      #cccccc;
+      --muted:     #9b9b9b;
+      --dim:       #6e6e6e;
       --green:     #5b9a5d;
       --green-bg:  #162218;
       --red:       #e25f5b;
@@ -174,7 +174,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
-      font-size: 14px;
+      font-size: calc(14px * var(--fs, 1));
       line-height: 1.55;
     }
     #root { width: 100%; height: 100%; display: flex; flex-direction: column; }
@@ -223,7 +223,7 @@
       background: var(--surface2);
       color: var(--text);
       border-radius: var(--radius);
-      font-size: 13px;
+      font-size: calc(13px * var(--fs, 1));
       transition: background 0.12s, border-color 0.12s;
     }
     .btn:hover { background: var(--dim); border-color: var(--border2); }
@@ -236,8 +236,8 @@
     .btn-buy    { background: var(--green-bg); border-color: var(--green); color: var(--green); }
     .btn-sell   { background: var(--red-bg);   border-color: var(--red);   color: var(--red); }
     .btn-active { background: rgba(99,102,241,.18); border-color: var(--blue); color: var(--blue); }
-    .btn-sm   { padding: 5px 12px; font-size: 13px; }
-    .btn-xs   { padding: 3px 8px;  font-size: 12px; }
+    .btn-sm   { padding: 5px 12px; font-size: calc(13px * var(--fs, 1)); }
+    .btn-xs   { padding: 3px 8px;  font-size: calc(12px * var(--fs, 1)); }
     [data-theme="light"] .btn-buy  { color: #0A5C28; }
     [data-theme="light"] .btn-sell { color: #7A1010; }
     [data-theme="light"] .btn-primary { background: #0A0A0A; color: #fff; }
@@ -255,7 +255,7 @@
       border: none; border-bottom: 2px solid transparent;
       background: transparent; color: var(--muted);
       transition: color 0.12s; white-space: nowrap;
-      font-size: 13px; letter-spacing: 0.01em;
+      font-size: calc(13px * var(--fs, 1)); letter-spacing: 0.01em;
     }
     .tab:hover { color: var(--text); }
     .tab.active { color: var(--text); border-bottom-color: var(--blue); }
@@ -330,7 +330,7 @@
     .field { margin-bottom: 14px; }
     .field label {
       display: block; margin-bottom: 6px;
-      font-size: 11px; color: var(--muted);
+      font-size: calc(11px * var(--fs, 1)); color: var(--muted);
       text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
     }
     .field input, .field select {
@@ -339,21 +339,21 @@
       background: var(--surface2);
       color: var(--text);
       border-radius: var(--radius);
-      outline: none; font-size: 14px;
+      outline: none; font-size: calc(14px * var(--fs, 1));
     }
     .field input:focus, .field select:focus { border-color: var(--blue); }
     .field input::placeholder { color: var(--dim); }
     .seg { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
     .seg-btn {
       flex: 1; padding: 8px; border: none; border-right: 1px solid var(--border);
-      background: var(--surface2); color: var(--muted); font-size: 13px;
+      background: var(--surface2); color: var(--muted); font-size: calc(13px * var(--fs, 1));
       transition: all 0.12s; font-weight: 500;
     }
     .seg-btn:last-child { border-right: none; }
     .seg-btn.active-buy  { background: var(--green-bg); color: var(--green); font-weight: 700; }
     .seg-btn.active-sell { background: var(--red-bg);   color: var(--red);   font-weight: 700; }
     .seg-btn.active-gen  { background: var(--surface);  color: var(--text);  font-weight: 600; }
-    .error-msg { color: var(--red); font-size: 13px; margin-top: 8px; }
+    .error-msg { color: var(--red); font-size: calc(13px * var(--fs, 1)); margin-top: 8px; }
 
     /* ── Order Entry Layout ── */
     .oe-outer {
@@ -403,16 +403,16 @@
       display: flex; flex-direction: column; gap: 8px;
     }
     .ltp-big {
-      font-size: 28px; font-weight: 700;
+      font-size: calc(28px * var(--fs, 1)); font-weight: 700;
       text-align: center; color: var(--green); padding: 10px 0;
       border-bottom: 1px solid var(--border);
     }
     .ltp-big.neg { color: var(--red); }
     .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
     .kv:last-child { border-bottom: none; }
-    .kv-k { font-size: 12px; color: var(--muted); }
-    .kv-v { font-size: 13px; font-weight: 600; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .kv-k { font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
+    .kv-v { font-size: calc(13px * var(--fs, 1)); font-weight: 600; }
+    .hint { font-size: calc(12px * var(--fs, 1)); color: var(--muted); margin-top: 3px; }
     .hint.up   { color: var(--green); }
     .hint.down { color: var(--blue); }
     .hint.now  { color: var(--yellow); }
@@ -423,7 +423,7 @@
     thead tr { background: var(--surface2); }
     th {
       padding: 9px 10px; text-align: left;
-      font-size: 11px; font-weight: 700;
+      font-size: calc(11px * var(--fs, 1)); font-weight: 700;
       color: var(--muted); text-transform: uppercase;
       letter-spacing: 0.08em; border-bottom: 1px solid var(--border);
       white-space: nowrap;
@@ -431,7 +431,7 @@
     td {
       padding: 9px 10px;
       border-bottom: 1px solid var(--border);
-      white-space: nowrap; font-size: 13px;
+      white-space: nowrap; font-size: calc(13px * var(--fs, 1));
     }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: var(--surface2); }
@@ -550,8 +550,8 @@
     }
     .section-title { font-size: 0.8em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
   </style>
-  <script type="module" crossorigin src="/static/app.js?v=296fa59f42"></script>
-  <link rel="stylesheet" crossorigin href="/static/app.css?v=296fa59f42">
+  <script type="module" crossorigin src="/static/app.js?v=b6fb30d94f"></script>
+  <link rel="stylesheet" crossorigin href="/static/app.css?v=b6fb30d94f">
 </head>
 <body>
 <div id="root"></div>

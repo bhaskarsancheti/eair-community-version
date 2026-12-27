@@ -240,7 +240,7 @@ function Header({ ticker, onRelogin, onSettings, brokerInfo = { active: 'zerodha
                 fill="none" stroke={lineColor} strokeWidth="1.5"
                 strokeLinejoin="round" strokeLinecap="round" />
             </svg>
-            <span className="rv-num" style={{ fontSize:'11px', color: lineColor }}>
+            <span className="rv-num" style={{ fontSize:'calc(11px * var(--fs, 1))', color: lineColor }}>
               {lastScore}
             </span>
           </span>

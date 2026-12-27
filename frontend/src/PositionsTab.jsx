@@ -15,7 +15,7 @@ function DegradedBanner({ degraded }) {
       display:'flex', flexDirection:'column', gap:4,
       padding:'8px 12px', borderRadius:6,
       border:'1px solid #b8860b', background:'rgba(184,134,11,0.12)',
-      color:'var(--fg)', fontSize:'13px', lineHeight:1.45,
+      color:'var(--fg)', fontSize:'calc(13px * var(--fs, 1))', lineHeight:1.45,
     }}>
       {degraded.map(d => (
         <div key={d.broker}>
@@ -168,7 +168,7 @@ function PositionsTab() {
       {!degraded.length && (
         <div className="empty">
           No open positions.<br/>
-          <span style={{color:'var(--muted)',fontSize:'13px'}}>Buy or sell something intraday/carry and it will appear here.</span>
+          <span style={{color:'var(--muted)',fontSize:'calc(13px * var(--fs, 1))'}}>Buy or sell something intraday/carry and it will appear here.</span>
         </div>
       )}
     </div>
@@ -211,7 +211,7 @@ function PositionsTab() {
                 <Chip key={bk} on={posFilter === bk} onClick={() => setPosFilter(posFilter === bk ? 'all' : bk)}>{bk === 'dhan' ? 'Dhan' : bk === 'zerodha' ? 'Zerodha' : bk}</Chip>
               ))}
             </div>
-            <span className="rv-num" style={{fontSize:13}} title="Same number as the KPI strip">
+            <span className="rv-num" style={{fontSize:'calc(13px * var(--fs, 1))'}} title="Same number as the KPI strip">
               <span className="rv-muted" style={{fontFamily:'var(--font)'}}>Total </span>
               <b className={totalPnl >= 0 ? 'rv-pos' : 'rv-neg'}>{totalPnl >= 0 ? '+' : ''}₹{fmt(totalPnl)}</b>
             </span>
@@ -266,7 +266,7 @@ function PositionsTab() {
                         )}
                       </td>
                       <td className="hide-mobile">
-                        {v.isSquaredOff ? <span className="rv-muted" style={{fontSize:11}}>closed</span>
+                        {v.isSquaredOff ? <span className="rv-muted" style={{fontSize:'calc(11px * var(--fs, 1))'}}>closed</span>
                           : v.mon ? <RiskBar direction={v.mon.direction || v.side} entry={v.mon.entry_price ?? p.average_price} ltp={v.liveLtp}
                                              sl={v.mon.sl_price} tsl={v.mon.trailing_sl_price} target={v.mon.target_price} />
                           : <span className="rv-tag wait" title="This position has no terminal SL/target — use Monitor to add one">NOT MONITORED</span>}
@@ -286,7 +286,7 @@ function PositionsTab() {
             );
           })}
         </table>
-        {groups.length === 0 && <div className="rv-muted" style={{padding:16,fontSize:12}}>No positions match this filter.</div>}
+        {groups.length === 0 && <div className="rv-muted" style={{padding:16,fontSize:'calc(12px * var(--fs, 1))'}}>No positions match this filter.</div>}
       </div>
       </section>
 
@@ -387,17 +387,17 @@ function PositionMonitorModal({ pos, existingTrade, onClose, onDone }) {
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
         <div style={{padding:16,display:'flex',flexDirection:'column',gap:12}}>
-          <div style={{background:'var(--bg)',borderRadius:6,padding:'8px 12px',fontSize:'13px',color:'var(--muted)'}}>
+          <div style={{background:'var(--bg)',borderRadius:6,padding:'8px 12px',fontSize:'calc(13px * var(--fs, 1))',color:'var(--muted)'}}>
             {pos.quantity > 0 ? '▲ LONG' : '▼ SHORT'} {Math.abs(pos.quantity)} × {pos.tradingsymbol}
             &nbsp;·&nbsp;avg {inr(pos.average_price)}&nbsp;·&nbsp;{pos.product}
           </div>
           <label>
-            <span style={{fontSize:'12px',color:'var(--muted)'}}>Target Price ₹</span>
+            <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>Target Price ₹</span>
             <input className="input" type="number" value={tgt} onChange={e=>setTgt(e.target.value)}
               placeholder="Optional" step="0.05" />
           </label>
           <label>
-            <span style={{fontSize:'12px',color:'var(--muted)'}}>Stop-Loss Price ₹</span>
+            <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>Stop-Loss Price ₹</span>
             <input className="input" type="number" value={sl} onChange={e=>setSl(e.target.value)}
               placeholder="Optional" step="0.05" />
           </label>
@@ -455,16 +455,16 @@ function PositionOrderModal({ pos, onClose, onDone }) {
           <div style={{display:'flex',gap:8}}>
             {['MARKET','LIMIT'].map(t => (
               <button key={t} className={`btn ${otype===t?'btn-active':''}`}
-                style={{flex:1,opacity:otype===t?1:0.45,fontSize:'13px'}} onClick={()=>setOtype(t)}>{t}</button>
+                style={{flex:1,opacity:otype===t?1:0.45,fontSize:'calc(13px * var(--fs, 1))'}} onClick={()=>setOtype(t)}>{t}</button>
             ))}
           </div>
           <label>
-            <span style={{fontSize:'12px',color:'var(--muted)'}}>Quantity</span>
+            <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>Quantity</span>
             <input className="input" type="number" value={qty} onChange={e=>setQty(e.target.value)} min="1" />
           </label>
           {otype === 'LIMIT' && (
             <label>
-              <span style={{fontSize:'12px',color:'var(--muted)'}}>Limit Price ₹</span>
+              <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>Limit Price ₹</span>
               <input className="input" type="number" value={price} onChange={e=>setPrice(e.target.value)} step="0.05" />
             </label>
           )}

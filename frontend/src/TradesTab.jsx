@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, cloneElement } from 'react';
 import { fmt, inr, pnlEl, pill, dirPill, api, useLtpMap, usePrevCloseMap, liveDayPct, useShowBrokerTags, BrokerBadge, useBusyAction } from './utils';
 import { ModifyModal, PartialExitModal, TslModal } from './TradeModals';
 import { Chip, SideTag, BrokerTag, InstrumentName, RiskBar, TradeStatusTag, Card, FlashNum } from './ui';
@@ -33,6 +33,8 @@ const _tradeOrderType = (t) => {
   if (t.broker_limit_price) return 'LMT';
   return 'MKT';
 };
+
+const CARD_LABEL = { qty: 'Qty', ltp: 'LTP', exit: 'Exit', r_mult: 'R', ref: 'Ref', exch: 'Exch', target: 'Target', sl: 'SL', tsl: 'TSL', net_pct: 'Net %', day_pct: 'Day %' };
 
 const _COL_STORAGE_KEY = 'kite-monitor-col-order-v3'; // bumped: added net_pct, day_pct columns
 // [2026-10-29 revamp] Columns can be hidden via the Columns menu (per browser).
@@ -217,7 +219,7 @@ function TradesTab() {
 
   const renderCell = (t, colId, liveLtp, livePnl, isFilled) => {
     switch(colId) {
-      case 'ref':     return <td key={colId} className="rv-muted rv-num" style={{fontSize:11}}>{t.trade_ref}</td>;
+      case 'ref':     return <td key={colId} className="rv-muted rv-num" style={{fontSize:'calc(11px * var(--fs, 1))'}}>{t.trade_ref}</td>;
       case 'symbol':  return (
         <td key={colId}>
           <span style={{display:'inline-flex',alignItems:'center',gap:6}}>
@@ -293,7 +295,7 @@ function TradesTab() {
         if (isCl || !isFilled) {
           // Pending / closed: levels as text (no live distance yet / any more)
           return (
-            <td key={colId} className="rv-num" style={{fontSize:11}}>
+            <td key={colId} className="rv-num" style={{fontSize:'calc(11px * var(--fs, 1))'}}>
               <span className="rv-muted">SL </span>{t.sl_price ? fmt(t.sl_price) : '—'}
               <span className="rv-muted"> · TGT </span>{t.target_price ? fmt(t.target_price) : '—'}
               {eod && <> {eod}</>}
@@ -420,7 +422,7 @@ function TradesTab() {
               <button className="rv-btn exit" disabled={!!busyIds[t.id]} onClick={()=>cancelEntry(t)}>{busyIds[t.id] === 'Cancel' ? 'Cancel…' : 'Cancel'}</button>
             </>}
             {t.status === 'ORDER_PLACED' && <>
-              <span className="rv-muted" style={{fontSize:11,marginRight:4}}>awaiting fill</span>
+              <span className="rv-muted" style={{fontSize:'calc(11px * var(--fs, 1))',marginRight:4}}>awaiting fill</span>
               <button className="rv-btn exit" disabled={!!busyIds[t.id]} onClick={()=>cancelEntry(t)}>{busyIds[t.id] === 'Cancel' ? 'Cancel…' : 'Cancel Order'}</button>
             </>}
             {['MONITORING','PARTIAL_EXIT'].includes(t.status) && <>
@@ -429,7 +431,7 @@ function TradesTab() {
                 <button className="rv-btn" onClick={()=>setModal({type:'tsl',trade:t})}>TSL</button>
                 <button className="rv-btn" onClick={()=>setModal({type:'partial',trade:t})}>Partial</button>
                 <button className="rv-btn exit" disabled={!!busyIds[t.id]} onClick={()=>exitAll(t)}>{busyIds[t.id] === 'Exit' ? 'Exit…' : 'Exit'}</button>
-              </> : <span className="rv-muted" style={{fontSize:11,marginLeft:4}}>awaiting fill</span>}
+              </> : <span className="rv-muted" style={{fontSize:'calc(11px * var(--fs, 1))',marginLeft:4}}>awaiting fill</span>}
             </>}
           </div>
         </td>
@@ -465,14 +467,18 @@ function TradesTab() {
     }
 
     return (
-      <tr key={t.id} className={isClosed ? 'rv-flat-soft' : (t.direction === 'SELL' ? 'rv-edge-sell' : 'rv-edge-buy')}>
+      <tr key={t.id} data-st={t.status} className={isClosed ? 'rv-flat-soft' : (t.direction === 'SELL' ? 'rv-edge-sell' : 'rv-edge-buy')}>
         {/* [2026-10-13 FIX] makeThead() drops 'closed_at' outside the Closed
             section, but rows still rendered an (empty) cell for it — one cell
             more than the header, so Actions sat one column right of its
             "ACTIONS" heading in Pending/Active. Skip it here the same way. */}
         {visibleCols
           .filter(id => (id !== 'closed_at' && id !== 'exit') || isClosed)
-          .map(id => renderCell(t, id, liveLtp, livePnl, isFilled))}
+          .map(id => {
+            const cell = renderCell(t, id, liveLtp, livePnl, isFilled);
+            const label = CARD_LABEL[id] ?? (id === 'entry' ? (isFilled ? 'Avg' : 'Trigger') : undefined);
+            return cloneElement(cell, { className: `${cell.props.className || ''} mc-${id}`, 'data-l': label });
+          })}
       </tr>
     );
   };
@@ -522,6 +528,10 @@ function TradesTab() {
   }, 0);
   const rs = closed.map(t => t.r_multiple).filter(r => r !== null && r !== undefined);
   const avgR = rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null;
+  const activePnl = active.length ? active.reduce((a, t) => {
+    const l = ltps[String(t.instrument_token)] ?? t.ltp;
+    return a === null || !l || !t.entry_price ? null : a + (t.direction === 'BUY' ? 1 : -1) * (l - t.entry_price) * t.quantity;
+  }, 0) : null;
   const show = (sec) => view === 'all' || view === sec;
   const reconcileBtn = (
     <button className="rv-btn" disabled={reconcileBusy}
@@ -536,24 +546,24 @@ function TradesTab() {
     </button>
   );
   const table = (section, rows) => (
-    <div className="tbl-wrap rv-mtable">
+    <div className={`tbl-wrap rv-mtable rv-cards ${section}`}>
       <table>{makeThead(section)}<tbody>{rows.map(renderRow)}</tbody></table>
     </div>
   );
-  const none = <div className="rv-muted" style={{padding:'14px',fontSize:12}}>Nothing here{(q || brokerF) ? ' for this filter' : ''}.</div>;
+  const none = <div className="rv-muted" style={{padding:'14px',fontSize:'calc(12px * var(--fs, 1))'}}>Nothing here{(q || brokerF) ? ' for this filter' : ''}.</div>;
 
   return (
     <div className="rv-monitor">
       {loadErr && (
         <div style={{
-          padding:'6px 12px', borderRadius:6, fontSize:'12.5px',
+          padding:'6px 12px', borderRadius:6, fontSize:'calc(12.5px * var(--fs, 1))',
           border:'1px solid var(--wait)', background:'var(--wait-bg)', color:'var(--text)',
         }}>
           ⚠ {loadErr}
         </div>
       )}
 
-      <div className="rv-toolbar">
+      <div className="rv-toolbar rv-mbar">
         <div className="rv-chips">
           <Chip on={view === 'all'} count={pendingAll.length + activeAll.length + closedAll.length} onClick={() => setView('all')}>All</Chip>
           <Chip on={view === 'pending'} count={pendingAll.length} dot="wait" onClick={() => setView('pending')}>Pending</Chip>
@@ -584,7 +594,7 @@ function TradesTab() {
                           onClick={() => setHidden(h => on ? [...h, id] : h.filter(x => x !== id))}>
                     <span style={{width:14}}>{on ? '✓' : ''}</span>
                     <span style={{flex:1}}>{id === 'entry' ? 'Entry / Trigger ₹' : col.label}</span>
-                    {locked && <span className="rv-muted" style={{fontSize:10.5}}>always</span>}
+                    {locked && <span className="rv-muted" style={{fontSize:'calc(10.5px * var(--fs, 1))'}}>always</span>}
                   </button>
                 );
               })}
@@ -600,7 +610,7 @@ function TradesTab() {
 
       {show('active') && (
         <Card title="Active" acc="run" bodyClass={false}
-              sub={`${active.length} · SL / target watched tick-by-tick`}>
+              sub={<>{active.length}<span className="rv-not-phone"> · SL / target watched tick-by-tick</span>{activePnl !== null && <span className="rv-only-phone"> · live P&L <b className={activePnl >= 0 ? 'rv-pos' : 'rv-neg'}>{rupees(activePnl, { sign: true, decimals: 0 })}</b></span>}</>}>
           {active.length ? table('active', active) : none}
         </Card>
       )}
@@ -633,7 +643,7 @@ function TradesTab() {
         </Card>
       )}
 
-      <div className="rv-muted" style={{fontSize:11}}>Drag a column header to reorder · ☰ Columns to show or hide</div>
+      <div className="rv-muted rv-drag-note" style={{fontSize:'calc(11px * var(--fs, 1))'}}>Drag a column header to reorder · ☰ Columns to show or hide</div>
 
       {/* Iceberg Orders sub-section removed — icebergs are now native to Trade rows in the monitor table above */}
 

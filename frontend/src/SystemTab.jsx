@@ -41,19 +41,19 @@ function ExternallyManagedSection() {
     <div className="card" style={{marginBottom:12}}>
       <div className="section-header" style={{padding:'8px 4px'}}>
         <span className="section-title">Externally-Managed Symbols ({rows.length})</span>
-        <span style={{fontSize:'12px',color:'var(--muted)'}}>
+        <span style={{fontSize:'calc(12px * var(--fs, 1))',color:'var(--muted)'}}>
           Symbols traded outside this terminal — drift alerts are silenced for these.
         </span>
       </div>
       <div style={{display:'flex',gap:6,alignItems:'center',marginBottom:8}}>
         <input type="text" placeholder="Add symbol (e.g. NIFTY2651224600CE)"
                value={newSym} onChange={e => setNewSym(e.target.value)}
-               style={{flex:1,padding:'4px 8px',fontSize:'12px'}} disabled={busy} />
+               style={{flex:1,padding:'4px 8px',fontSize:'calc(12px * var(--fs, 1))'}} disabled={busy} />
         <button className="btn btn-sm" onClick={add} disabled={busy || !newSym.trim()}>+ Tag</button>
       </div>
       {rows.length ? (
         <div className="tbl-wrap" style={{maxHeight:200,overflowY:'auto'}}>
-          <table style={{fontSize:'12px'}}>
+          <table style={{fontSize:'calc(12px * var(--fs, 1))'}}>
             <thead><tr>
               <th style={{textAlign:'left'}}>Symbol</th>
               <th style={{textAlign:'left'}}>Broker</th>
@@ -75,7 +75,7 @@ function ExternallyManagedSection() {
             </tbody>
           </table>
         </div>
-      ) : <span className="m" style={{fontSize:'12px'}}>No externally-managed tags.</span>}
+      ) : <span className="m" style={{fontSize:'calc(12px * var(--fs, 1))'}}>No externally-managed tags.</span>}
     </div>
   );
 }

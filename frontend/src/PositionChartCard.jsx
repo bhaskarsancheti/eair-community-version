@@ -199,7 +199,9 @@ export function PositionChartCard({ pos, timeframe, brokerPref, settings }) {
                 horzLines: { visible: grid, color: cssVar('--border', '#242424') } },
         rightPriceScale: { borderColor: cssVar('--border', '#242424'), mode: _SCALE_MODE[settingsRef.current.scale] ?? 0, minimumWidth: 64 },
         timeScale: { borderColor: cssVar('--border', '#242424'), timeVisible: timeframe !== '1D', secondsVisible: false, rightOffset: 4, shiftVisibleRangeOnNewBar: false },
-        crosshair: { mode: 0 }, handleScale: true, handleScroll: true,
+        crosshair: { mode: 0 }, handleScale: true,
+        // On a phone an up/down drag over a chart scrolls the page (2026-12-27)
+        handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: window.innerWidth > 768 },
       });
       chartRef.current = chart;
       setChartH(_h0);

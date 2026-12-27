@@ -123,7 +123,7 @@ export function ChartsTab() {
             {positions.length} active equity position{positions.length === 1 ? '' : 's'}
           </span>
         </div>
-        <div className="seg" style={{ marginLeft:'auto' }} title="Card size">
+        <div className="seg rv-not-phone" style={{ marginLeft:'auto' }} title="Card size">
           {[['small','S'],['medium','M'],['large','L']].map(([v,l]) =>
             segBtn(settings.size === v, () => set({ size: v }), l, 's'+v))}
         </div>
@@ -170,7 +170,7 @@ export function ChartsTab() {
         ) : positions.length === 0 ? (
           <div className="empty">No active equity positions to chart.</div>
         ) : (
-          <div style={{ display:'grid', gridTemplateColumns:`repeat(${SIZE_COLS[settings.size] || 3}, minmax(0, 1fr))`, gap:12 }}>
+          <div className="rv-chart-grid" style={{ display:'grid', gridTemplateColumns:`repeat(${SIZE_COLS[settings.size] || 3}, minmax(0, 1fr))`, gap:12 }}>
             {positions.map(p => (
               <PositionChartCard key={`${p.exchange}:${p.symbol}:${p.broker}`}
                                  pos={p} timeframe={tf} brokerPref={brokerPref} settings={settings} />

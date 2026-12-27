@@ -169,7 +169,7 @@ function HoldingsTab() {
     <div className="actions">
       <button className="rv-btn" onClick={()=>setModal({type:'track',holding:r.h})}>Track</button>
       <button className="rv-btn" onClick={()=>setModal({type:'order',holding:r.h})}>Order</button>
-      <label className="rv-check" style={{fontSize:11.5,color:'var(--muted)',marginLeft:4}}
+      <label className="rv-check" style={{fontSize:'calc(11.5px * var(--fs, 1))',color:'var(--muted)',marginLeft:4}}
              title="Mark as a long-term investment (drift alerts silenced)">
         <input type="checkbox" checked={r.isInvest} disabled={busyKeys.has(r.key)} onChange={()=>toggleInvestment(r.h)} />
         Investment
@@ -181,7 +181,7 @@ function HoldingsTab() {
     <div className="rv-holdings">
       {loadErr && (
         <div style={{
-          padding:'6px 12px', borderRadius:6, fontSize:'12.5px',
+          padding:'6px 12px', borderRadius:6, fontSize:'calc(12.5px * var(--fs, 1))',
           border:'1px solid var(--wait)', background:'var(--wait-bg)', color:'var(--text)',
         }}>
           ⚠ {loadErr}
@@ -212,7 +212,7 @@ function HoldingsTab() {
         </div>
         <input className="rv-input rv-search" placeholder="Search symbol…" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search holdings" />
         <span style={{flex:1}} />
-        <span className="rv-muted" style={{fontSize:11.5}}>Sort</span>
+        <span className="rv-muted" style={{fontSize:'calc(11.5px * var(--fs, 1))'}}>Sort</span>
         <div className="rv-seg sm" role="group" aria-label="Sort holdings" style={{width:260}}>
           {[['default','Default'],['value','Value'],['pnl','P&L'],['day','Day %']].map(([v,l]) => (
             <button key={v} type="button" className={sortBy === v ? 'on' : ''} onClick={() => setSort(v)}>{l}</button>
@@ -263,7 +263,7 @@ function HoldingsTab() {
                 <td className="hide-mobile">
                   {r.mon ? <RiskBar direction={r.mon.direction || "BUY"} entry={r.mon.entry_price ?? r.h.avg_price} ltp={r.liveLtp}
                                     sl={r.mon.sl_price} tsl={r.mon.trailing_sl_price} target={r.mon.target_price} />
-                         : <span className="rv-muted" style={{fontSize:11}}>—</span>}
+                         : <span className="rv-muted" style={{fontSize:'calc(11px * var(--fs, 1))'}}>—</span>}
                 </td>
                 <td className="hide-mobile"><span style={{display:'inline-flex',gap:4,flexWrap:'wrap'}}>{tagsFor(r)}</span></td>
                 <td>{actionsFor(r)}</td>
@@ -271,7 +271,7 @@ function HoldingsTab() {
             ))}
           </tbody>
         </table>
-        {view.length === 0 && <div className="rv-muted" style={{padding:16,fontSize:12.5}}>No holdings match this filter.</div>}
+        {view.length === 0 && <div className="rv-muted" style={{padding:16,fontSize:'calc(12.5px * var(--fs, 1))'}}>No holdings match this filter.</div>}
       </div>
       </section>
 
