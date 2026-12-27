@@ -37,7 +37,7 @@ _AUTH_COOKIE = "kt_auth"
 _PUBLIC_PATHS = {
     "/login", "/auth/callback",
     "/api/auth/login", "/api/auth/login-url",
-    "/api/health", "/favicon.ico",
+    "/api/health", "/favicon.ico", "/sw.js",
     # Only the OAuth redirect target is public (Dhan redirects here with no
     # session cookie). Credential saves, login-url generation and logout MUST
     # stay authenticated, or anyone reaching the host could overwrite broker

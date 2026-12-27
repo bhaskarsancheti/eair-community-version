@@ -186,6 +186,29 @@ class AlertRing(Base):
     notified      = Column(Integer, nullable=False, default=0)    # 0 not yet, 1 sent, 2 Telegram not wanted
 
 
+class PushKey(Base):
+    """This server's own key pair for phone notifications. One row; the private half is encrypted."""
+    __tablename__ = "push_key"
+
+    id          = Column(Integer, primary_key=True)
+    private_enc = Column(Text, nullable=False)
+
+
+class PushDevice(Base):
+    """A phone or browser that gets notifications."""
+    __tablename__ = "push_devices"
+
+    id         = Column(Integer, primary_key=True, autoincrement=True)
+    endpoint   = Column(Text, nullable=False, unique=True)
+    p256dh     = Column(String, nullable=False)
+    auth       = Column(String, nullable=False)
+    name       = Column(String, nullable=False)
+    origin     = Column(String, nullable=False)
+    created_at = Column(String, nullable=False)
+    last_ok_at = Column(String)
+    last_error = Column(String)
+
+
 class HealthSnapshot(Base):
     """Point-in-time health score saved every 15 minutes."""
     __tablename__ = "health_snapshots"

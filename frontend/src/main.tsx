@@ -19,11 +19,12 @@ import { MainNav, KpiStrip } from './DeskChrome';
 import { UiKit } from './UiKit';
 import { TicketWindow, isTicketWindow } from './TicketWindow';
 import { AlertsTab, AlertsWindow, AlertRings, isAlertsWindow } from './AlertsTab';
+import { PhoneNotifications, startApp, tabFromAddress, useTabFromNotification } from './PhoneNotifications';
 import { Toaster, CommandPalette, useGlobalShortcuts, toastFromWs } from './CommandBar';
 
 function App() {
   const [authed, setAuthed]       = useState(false);
-  const [tab, setTab]             = useState('trade');
+  const [tab, setTab]             = useState(tabFromAddress);
   const [ticker, setTicker]       = useState(false);
   const [showSettings, setSettings] = useState(false);
   const [showMore,     setShowMore]     = useState(false);
@@ -188,8 +189,9 @@ function App() {
 
 
   useGlobalShortcuts({ setTab, openPalette });
+  useTabFromNotification(setTab);
 
-  if (!authed) return <AuthScreen onAuth={() => setAuthed(true)} />;
+  if (!authed) return <><AuthScreen onAuth={() => setAuthed(true)} /><PhoneNotifications brief corner /></>;
 
   return (
     <BrokerInfoContext.Provider value={brokerInfo}>
@@ -285,6 +287,8 @@ function App() {
   );
 }
 
+
+startApp();
 
 // #ticket opens only the order ticket, for the small window opened from Kite and Dhan charts.
 createRoot(document.getElementById('root')!).render(isTicketWindow() ? <TicketWindow /> : isAlertsWindow() ? <AlertsWindow /> : <App />);

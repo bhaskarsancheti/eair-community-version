@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { api, useBusyAction } from './utils';
 import { InstrumentName } from './ui';
+import { PhoneNotifications } from './PhoneNotifications';
 
 export const isAlertsWindow = () => window.location.hash.startsWith('#alerts');
 
@@ -18,13 +19,13 @@ const OPS = [['cross', 'Crossing'], ['cross_up', 'Crossing up'], ['cross_down', 
 const TRIGGERS = [['once', 'Once only'], ['every', 'Every time (once a minute at most)'], ['bar', 'Once per bar'], ['close', 'Once per bar close']];
 const BARS = [['1m', '1 minute'], ['3m', '3 minutes'], ['5m', '5 minutes'], ['15m', '15 minutes'], ['30m', '30 minutes'], ['1h', '1 hour'], ['1D', '1 day']];
 const EXCHANGES = [['NSE', 'NSE'], ['BSE', 'BSE'], ['INDICES', 'Index'], ['NFO', 'NFO'], ['BFO', 'BFO']];
-const WAYS = [['telegram', 'Telegram'], ['popup', 'Pop-up'], ['sound', 'Sound']];
+const WAYS = [['telegram', 'Telegram'], ['phone', 'EAIR app'], ['popup', 'Pop-up'], ['sound', 'Sound']];
 const isMove = (op) => /^(up|down)/.test(op);
 const isChannel = (op) => /^(enter|exit|inside|outside)$/.test(op);
 
 const newCondition = (op = 'cross') => ({ src: 'price', len: '', op, rhs: 'value', rlen: '', a: '', b: '', bars: '' });
 const blank = () => ({ id: 0, symbol: '', exchange: 'NSE', conds: [newCondition()], trigger: 'once', interval: '1m', ends: '', name: '', message: '',
-  notify: { telegram: true, popup: true, sound: true } });
+  notify: { telegram: true, phone: true, popup: true, sound: true } });
 const str = (v) => (v === null || v === undefined ? '' : String(v));
 const fromAlert = (a) => ({ id: a.id, symbol: a.tradingsymbol, exchange: a.exchange, trigger: a.trigger, interval: a.interval,
   ends: a.expires_at && new Date(a.expires_at) > new Date() ? a.expires_at.slice(0, 16) : '', name: a.name || '', message: a.message || '', notify: { ...a.notify },
@@ -134,7 +135,7 @@ function AlertForm({ start, busy, onSave, onCancel }) {
       <Line label="Name"><input className="rv-input" aria-label="Name" placeholder="optional" maxLength={80} value={f.name} onChange={e => put({ name: e.target.value })} /></Line>
       <Line label="Message"><textarea className="rv-input" aria-label="Message" rows={2} maxLength={1000} placeholder={wordsOf(f)}
         title="Can hold {{ticker}}, {{exchange}}, {{close}}, {{time}}" value={f.message} onChange={e => put({ message: e.target.value })} /></Line>
-      <Line label="Notifications"><div className="rv-alert-ways">{WAYS.map(([k, label]) => <label key={k} title={k === 'telegram' ? undefined : 'On your open EAIR pages'}>
+      <Line label="Notifications"><div className="rv-alert-ways">{WAYS.map(([k, label]) => <label key={k} title={{ telegram: 'A message from your Telegram bot', phone: 'A notification on each device where you turned them on' }[k] || 'On your open EAIR pages'}>
         <input type="checkbox" checked={!!f.notify[k]} onChange={e => put({ notify: { ...f.notify, [k]: e.target.checked } })} /> {label}</label>)}</div></Line>
       <div className="rv-alert-foot">
         {f.id > 0 && <button type="button" className="rv-btn" onClick={onCancel}>Cancel</button>}
@@ -199,6 +200,7 @@ export function AlertsTab({ shown = true }) {
     </div>);
   return (
     <div className="rv-alerts" ref={top}>
+      <PhoneNotifications brief />
       <AlertForm key={form.key} start={form.start} busy={busy} onSave={save} onCancel={() => open(blank())} />
       <div className="rv-hint">Watched 09:15 to 15:30 with Zerodha&apos;s prices, also with this page closed. No order is placed.</div>
       {err && <div className="error-msg" role="alert">{err}</div>}

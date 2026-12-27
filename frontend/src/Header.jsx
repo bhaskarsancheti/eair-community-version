@@ -154,7 +154,7 @@ function Header({ ticker, onRelogin, onSettings, brokerInfo = { active: 'zerodha
       <div className="logo">
         <span className="logo-glyph" aria-hidden="true">☀</span>
         <span className="logo-name">EAIR</span>
-        <span className="logo-sub">v1.3</span>
+        <span className="logo-sub">v1.4</span>
       </div>
 
       {nav}

@@ -23,6 +23,7 @@ import time
 import app_state
 import kite_client
 import telegram_alerts
+import web_push
 from alert_rules import EVENTS, INTERVALS, Look, check, needs_candles, scale
 from broadcaster import broadcast_log
 from database import log_event
@@ -136,6 +137,8 @@ async def _note_blind(count: int, blind: bool) -> None:
         _blind_day = today
         logger.warning(f"Price alerts: no Zerodha prices, {count} alert(s) not watched")
         log_event(None, "PRICE_ALERTS_BLIND", {"alerts": count})
+        web_push.send_soon("Price alerts are not being watched", f"{count} alert(s) are waiting, but Zerodha gives no prices. "
+                           "Check the Zerodha login in EAIR.", "alerts-blind")
         await telegram_alerts.alert_price_alerts_blind(count)
 
 
@@ -327,8 +330,11 @@ async def check_once() -> int:
         _hits.pop(a["id"], None)
         rang += 1
         log_event(None, "PRICE_ALERT", {"symbol": a["tradingsymbol"], "exchange": a["exchange"], "alert": a["text"], "price": price})
+        note = _maybe_split(a, price, now)
+        if a["notify"]["phone"]:
+            web_push.send_soon(title, "\n".join(x for x in (text, f"Now ₹{price:.2f}", note) if x), f"alert-{ring['id']}")
         if ring["notified"] == 0:
-            _background(_tell(ring, _maybe_split(a, price, now)))
+            _background(_tell(ring, note))
         await broadcast_log("PRICE_ALERT", f"{a['text']} (now {price:.2f}).", level="INFO")
     _start_candles(alerts)
     return rang
@@ -423,6 +429,7 @@ async def look_after() -> None:
     _care_next = time.monotonic() + CARE_EVERY_S
     lines = await asyncio.to_thread(_look_after)
     if lines:
+        web_push.send_soon("Price alerts", "\n".join(lines), f"alerts-{int(time.time())}")
         await telegram_alerts.alert_price_alert_notes(lines)
 
 

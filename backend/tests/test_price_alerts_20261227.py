@@ -488,7 +488,7 @@ def test_a_late_look_cannot_undo_an_edit(market):
     {"conditions": [cond("gt", 101, src="rsi", len=14)]}, {"conditions": [cond("gt", rhs="ema")]},
     {"conditions": [cond("cross", rhs="ema", rlen=9, src="ema", len=9)]}, {"price": 5, "trigger": "x"}, {"price": 5, "interval": "2m"},
     {"price": 5, "expires_at": "2026-12-28T09:00"}, {"price": 5, "expires_at": "x"}, {"price": 5, "name": "x" * 81}, {},
-    {"price": 5, "notify": {"telegram": False, "popup": False, "sound": False}}])
+    {"price": 5, "notify": {"telegram": False, "phone": False, "popup": False, "sound": False}}])
 def test_bad_settings_are_refused(market, body):
     assert client().post("/api/alerts", json={"symbol": "TRENT", **body}).status_code == 400
 

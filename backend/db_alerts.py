@@ -9,7 +9,7 @@ from db_base import get_db
 from db_models import AlertRing, PriceAlert
 from utils import ist_now
 
-NOTIFY = {"telegram": True, "popup": True, "sound": True}
+NOTIFY = {"telegram": True, "phone": True, "popup": True, "sound": True}
 _JSON  = ("conditions", "notify", "state", "refs")
 FIELDS = ("id", "exchange", "tradingsymbol", "price", "status", "created_at", "fired_at", "fired_price", "seen_high",
           "seen_low", "trigger", "interval", "expires_at", "name", "message", "contract_expiry", "instrument_id",

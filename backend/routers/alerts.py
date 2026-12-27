@@ -20,6 +20,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 import kite_client
+import web_push
 from alert_rules import INTERVALS, TRIGGERS, BadAlert, Look, clean_conditions, first_side, needs_candles
 from config import settings
 from database import log_event
@@ -57,8 +58,8 @@ def _telegram_ready() -> bool:
 
 async def _warnings(prices_ok: bool = True) -> list:
     out = []
-    if not _telegram_ready():
-        out.append("Telegram is not set up in EAIR (Settings, Alerts), so no message can be sent.")
+    if not _telegram_ready() and not await asyncio.to_thread(web_push.has_devices):
+        out.append("Neither Telegram (Settings, Alerts) nor a phone is set up, so no message can be sent.")
     if not prices_ok:
         out.append("Zerodha gives no price for it right now. Alerts are watched only while Zerodha is logged in.")
     return out

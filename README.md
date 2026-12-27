@@ -7,7 +7,7 @@ one screen across both brokers.
 
 > **Nobody else is in the loop.** There is no EAIR server, account, telemetry or "phone home". Your API keys,
 > passwords, TOTP seed and trade history stay on the machine you install it on. Once installed, EAIR contacts only
-> your broker, and Telegram if you turn alerts on. [See every address it contacts, and check it yourself](#your-data-and-privacy).
+> your broker, Telegram if you turn alerts on, and your phone's notification service if you turn that on. [See every address it contacts, and check it yourself](#your-data-and-privacy).
 
 **Start here:** [Try the demo](#step-1-try-the-demo-no-account-needed) · [Set it up](#step-by-step-guide) · [Privacy](#your-data-and-privacy) · [Rules for traders in India](#rules-for-traders-in-india)
 
@@ -60,7 +60,7 @@ one screen across both brokers.
 | **Orders** — working / executed / rejected / trade history across both brokers; modify, cancel, convert to market; rejection reasons shown | ![Orders](docs/screenshots/03_orders.png) |
 | **Holdings** — invested, current, total and today's P&L, portfolio share, filters, track or mark as investment | ![Holdings](docs/screenshots/04_holdings.png) |
 | **Charts** — candles for every open position with entry, stop and target lines, 5m–1D | ![Charts](docs/screenshots/05_charts.png) |
-| **Alerts** — a Telegram message, pop-up and sound when a stock, index, future or option meets your conditions (price, channel, move, EMA, SMA, RSI); never places an order; needs Zerodha | |
+| **Alerts** — a phone notification, Telegram message, pop-up and sound when a stock, index, future or option meets your conditions (price, channel, move, EMA, SMA, RSI); never places an order; needs Zerodha | |
 | **Logs** — every event, filterable (needs attention, trades, orders, broker feed, auth), full-day TSV export | ![Logs](docs/screenshots/06_logs.png) |
 | **System** — health score, active issues, trigger latency, error patterns, debug report | ![System](docs/screenshots/07_system.png) |
 | **Settings** — brokers, risk limits, alerts, display, security, in one drawer | ![Settings](docs/screenshots/08_settings.png) |
@@ -77,6 +77,7 @@ Seven themes are built in: light (shown), dark, indigo, silver, mono, Kite and K
 ### Reliability and automation
 - Daily auto-login: Dhan via PIN + TOTP, Zerodha via a headless browser (optional).
 - Token watchdogs, rate-limit back-off, a Dhan API quota ledger, broker reconciliation and drift detection.
+- An app icon on your phone and price alerts as phone notifications ([how](#eair-on-your-phone)).
 - Telegram alerts for stop/target hits, prices you choose, failed logins and feed problems.
 - TradingView webhook signals (rate-limited, de-duplicated, secret-protected).
 
@@ -180,6 +181,17 @@ The password is printed on first start and saved in `backend/.env`. Zerodha auto
 because it uses a headless browser that the Docker image doesn't include.
 </details>
 
+## EAIR on your phone
+
+Your EAIR must be reachable from the phone at an `https` address. Apple accepts only real domain names, not local ones such as `eair.local` or `eair.lan`. On an iPhone you need iOS 16.4 or later.
+
+1. Open EAIR in Safari (Chrome on Android), tap **Share**, then **Add to Home Screen**.
+2. Open EAIR from its new icon and sign in.
+3. Go to **Settings, Alerts** and tap **Turn on notifications**. A test arrives within a few seconds.
+
+Price alerts then arrive on the lock screen, also with EAIR closed. Notifications can be late or silenced by the phone, so keep Telegram on as a backup.
+They keep coming after your EAIR sign-in ends (7 days). To stop them, use **Turn off**, or **Remove** next to a device you no longer have.
+
 ## Your data and privacy
 
 ### Every address EAIR contacts
@@ -190,6 +202,7 @@ because it uses a headless browser that the Docker image doesn't include.
 | You use Dhan | `*.dhan.co` | Login, prices, orders, stock list |
 | You turn on alerts | `api.telegram.org` | Sends alerts to **your** bot |
 | You turn on Firstock (hidden by default) | `api.firstock.in` | Login |
+| You turn on phone notifications | `web.push.apple.com`, `fcm.googleapis.com`, `*.push.services.mozilla.com` or `*.notify.windows.com`, whichever your device uses | Hands over the encrypted notification |
 | You install or update | GitHub, PyPI, npm, Docker Hub, Debian | Downloads the software |
 
 Your browser contacts only your own EAIR server. Telegram alerts contain trade details such as the stock, quantity and

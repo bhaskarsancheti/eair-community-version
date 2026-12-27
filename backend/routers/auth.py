@@ -87,6 +87,14 @@ _auto_login_lock = asyncio.Lock()
 
 _LOGIN_HTML = """<!doctype html><html><head><meta charset="utf-8">
 <title>EAIR — Sign in</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="EAIR">
+<meta name="theme-color" content="#020202">
 <style>
   *{box-sizing:border-box}
   body{margin:0;display:flex;align-items:center;justify-content:center;

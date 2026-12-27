@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.0
+
+**New**
+- EAIR can sit on your phone's Home Screen like an app, with its own icon and the full screen.
+- Price alerts can arrive as notifications on your phone, also with EAIR closed. Your own server sends them straight to your phone's notification service (Apple, Google, Mozilla or Microsoft), encrypted so that only your device can read them. No developer account, extra service or fee is needed.
+- Turn them on in Settings, Alerts, or in the Alerts tab. There is a test button and a list of your devices.
+- Each alert has a new choice, "EAIR app", next to Telegram, pop-up and sound. It is on for new alerts and for the ones you already have.
+
+**Good to know**
+- An iPhone needs iOS 16.4 or later, an `https` address for EAIR, and EAIR opened from its Home Screen icon. The steps are in the README.
+- EAIR keeps no prices or pages on the phone for offline use, so you never look at an old screen.
+- Notifications can arrive late or be silenced by the phone. Keep Telegram on as a backup.
+
+**Fixes**
+- The log no longer holds the Telegram bot token. Older log files may still have it, so don't share them.
+
 ## 1.3.0
 
 **New**

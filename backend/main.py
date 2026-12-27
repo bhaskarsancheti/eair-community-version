@@ -97,6 +97,7 @@ import firstock_session
 from routers import risk      as risk_router
 from routers import webhook   as webhook_router
 from routers import alerts    as alerts_router
+from routers import push      as push_router
 # Charts is UI-only: a missing/broken charts module disables the Charts tab
 # instead of crashing the trading backend.
 try:
@@ -169,6 +170,8 @@ class _Suppress401(logging.Filter):
 
 
 logging.getLogger("uvicorn.access").addFilter(_Suppress401())
+# httpx writes whole addresses at INFO, and those hold the Telegram bot token and the phones' push addresses.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 # ── Static file paths ────────────────────────────────────────────────
@@ -787,7 +790,7 @@ async def lifespan(app: FastAPI):
 # ── App ───────────────────────────────────────────────────────────────────────
 
 # The interactive API docs are off: their page loads scripts from a public CDN.
-app = FastAPI(title="EAIR", version="1.3.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="EAIR", version="1.4.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 # ── Global exception handler ──────────────────────────────────────────────────
@@ -905,6 +908,7 @@ if settings.FIRSTOCK_ENABLED:   # hidden by default; its UI hides itself on 404
 app.include_router(risk_router.router)
 app.include_router(webhook_router.router)
 app.include_router(alerts_router.router)
+app.include_router(push_router.router)
 if charts_router is not None:
     app.include_router(charts_router.router)
 

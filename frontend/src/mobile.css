@@ -75,7 +75,7 @@
 @media (max-width: 768px) {
   body { font-size: 13px; }
   html, body { overflow: auto; }
-  #root { height: auto; min-height: 100vh; padding-bottom: 58px; }
+  #root { height: auto; min-height: 100vh; padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
 
   .header {
     height: auto; min-height: 44px;
@@ -91,7 +91,8 @@
   /* Bottom nav */
   .bottom-nav {
     display: flex !important;
-    position: fixed; bottom: 0; left: 0; right: 0; height: 58px;
+    position: fixed; bottom: 0; left: 0; right: 0; height: calc(58px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
     background: var(--surface); border-top: 1px solid var(--border);
     z-index: 100;
   }
@@ -107,7 +108,7 @@
 
   /* More drawer */
   .more-drawer {
-    position: fixed; bottom: 58px; left: 0; right: 0;
+    position: fixed; bottom: calc(58px + env(safe-area-inset-bottom)); left: 0; right: 0;
     background: var(--surface); border-top: 1px solid var(--border);
     padding: 8px; z-index: 99;
     display: none; flex-direction: row; gap: 6px; flex-wrap: wrap;
@@ -226,3 +227,6 @@
   .header-brokers::-webkit-scrollbar { display: none; }
   .header-brokers > * { flex-shrink: 0; }
 }
+
+/* ── iPhone app on its side: stay clear of the camera cut-out ── */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }

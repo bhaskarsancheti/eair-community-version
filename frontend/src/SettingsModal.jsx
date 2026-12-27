@@ -1,3 +1,4 @@
+import { PhoneNotifications } from './PhoneNotifications';
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { api, useShowBrokerTags, useBusyAction } from './utils';
@@ -1087,8 +1088,9 @@ function SettingsModal({ onClose }) {
         <AccordionSection
           id="notif" open={open} onToggle={toggle}
           title="Notifications"
-          badge={<InfoBadge>Telegram</InfoBadge>}
+          badge={<InfoBadge>Phone, Telegram</InfoBadge>}
         >
+          <PhoneNotifications />
           <Grid2 style={{ marginBottom: 0 }}>
             <Field label="Telegram bot token" style={{ marginBottom: 0 }}>
               <input type="password" value={tgToken} onChange={e => setTgToken(e.target.value)}
