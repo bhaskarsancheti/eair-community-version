@@ -151,6 +151,39 @@ class PriceAlert(Base):
     notified      = Column(Integer, nullable=False, default=0)
     seen_high     = Column(Float)                     # day's high / low at the last look
     seen_low      = Column(Float)
+    # 1.3.0 (added to older databases by db_migrations). JSON columns: see alert_rules.py and loops/price_alerts.py.
+    # status is now ACTIVE | PAUSED | FIRED | EXPIRED; price is the first condition's value (0 if it has none).
+    conditions      = Column(Text)
+    trigger         = Column(String)                  # once | every | bar | close
+    interval        = Column(String)
+    expires_at      = Column(String)                  # None: no end date
+    name            = Column(String)
+    message         = Column(Text)                    # may hold {{ticker}} and so on
+    notify          = Column(Text)                    # {"telegram": true, "popup": true, "sound": true}
+    state           = Column(Text)                    # which side of each level the price was on
+    refs            = Column(Text)                    # {"2026-12-24": close, ...} to notice a split or bonus
+    contract_expiry = Column(String)                  # an option's or future's last day
+    instrument_id   = Column(Integer)                 # Zerodha's instrument token, for its price history
+    fired_count     = Column(Integer)
+    ended_at        = Column(String)
+    ended_why       = Column(String)
+
+
+class AlertRing(Base):
+    """One time an alert rang: what was said, and whether Telegram has it."""
+    __tablename__ = "alert_rings"
+
+    id            = Column(Integer, primary_key=True, autoincrement=True)
+    alert_id      = Column(Integer, nullable=False, index=True)
+    exchange      = Column(String, nullable=False)
+    tradingsymbol = Column(String, nullable=False)
+    title         = Column(String, nullable=False)
+    text          = Column(Text, nullable=False)
+    price         = Column(Float)
+    at            = Column(String, nullable=False)
+    popup         = Column(Integer, nullable=False, default=1)
+    sound         = Column(Integer, nullable=False, default=1)
+    notified      = Column(Integer, nullable=False, default=0)    # 0 not yet, 1 sent, 2 Telegram not wanted
 
 
 class HealthSnapshot(Base):

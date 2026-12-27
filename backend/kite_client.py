@@ -255,6 +255,7 @@ def get_instrument_tick_size(exchange: str, tradingsymbol: str) -> float:
 # ── Historical OHLC (charts) ──────────────────────────────────────────────────
 
 _KITE_INTERVAL = {
+    "1m": "minute", "3m": "3minute",   # price alerts only
     "5m": "5minute", "15m": "15minute", "30m": "30minute",
     "1h": "60minute", "1D": "day",
 }
@@ -541,6 +542,31 @@ def get_holdings() -> list:
     return get_kite().holdings()
 
 
+def find_contracts(exchange: str, symbols: set) -> dict:
+    """
+    {symbol: {"token": int, "expiry": "2026-12-29" or ""}} from Zerodha's list, for price alerts. {} if it can't be read.
+    Options and futures are read line by line: their list has about a hundred thousand rows, too many to keep in memory.
+    """
+    try:
+        if exchange in ("NSE", "BSE"):
+            return {r["tradingsymbol"]: {"token": r["instrument_token"], "expiry": ""}
+                    for r in _get_instruments_cached(exchange) if r["tradingsymbol"] in symbols}
+        import csv
+        import requests
+        out, total = {}, 0
+        with requests.get(f"https://api.kite.trade/instruments/{exchange}", headers={"X-Kite-Version": "3"},
+                          stream=True, timeout=30) as resp:
+            resp.raise_for_status()
+            for row in csv.DictReader(line.decode("utf-8") for line in resp.iter_lines() if line):
+                total += 1
+                if row.get("tradingsymbol") in symbols:
+                    out[row["tradingsymbol"]] = {"token": int(row["instrument_token"]), "expiry": row.get("expiry") or ""}
+        return out if total > 1000 else {}
+    except Exception as e:
+        logger.warning(f"find_contracts({exchange}) failed: {e}")
+        return {}
+
+
 def get_ohlc_by_symbol(keys: list) -> dict:
     """
     Last price with the day's high and low, for price alerts. keys: 'EXCHANGE:SYMBOL' strings.
@@ -561,7 +587,7 @@ def get_ohlc_by_symbol(keys: list) -> dict:
                 if v.get("last_price"):
                     o = v.get("ohlc") or {}
                     out[k] = {"last_price": v["last_price"], "high": o.get("high") or 0, "low": o.get("low") or 0,
-                              "close": o.get("close") or 0}
+                              "open": o.get("open") or 0, "close": o.get("close") or 0}
         return out
     except Exception as e:
         from kiteconnect.exceptions import TokenException

@@ -60,7 +60,7 @@ one screen across both brokers.
 | **Orders** — working / executed / rejected / trade history across both brokers; modify, cancel, convert to market; rejection reasons shown | ![Orders](docs/screenshots/03_orders.png) |
 | **Holdings** — invested, current, total and today's P&L, portfolio share, filters, track or mark as investment | ![Holdings](docs/screenshots/04_holdings.png) |
 | **Charts** — candles for every open position with entry, stop and target lines, 5m–1D | ![Charts](docs/screenshots/05_charts.png) |
-| **Alerts** — one Telegram message when a stock, index, future or option touches your price; never places an order; needs Zerodha and Telegram | |
+| **Alerts** — a Telegram message, pop-up and sound when a stock, index, future or option meets your conditions (price, channel, move, EMA, SMA, RSI); never places an order; needs Zerodha | |
 | **Logs** — every event, filterable (needs attention, trades, orders, broker feed, auth), full-day TSV export | ![Logs](docs/screenshots/06_logs.png) |
 | **System** — health score, active issues, trigger latency, error patterns, debug report | ![System](docs/screenshots/07_system.png) |
 | **Settings** — brokers, risk limits, alerts, display, security, in one drawer | ![Settings](docs/screenshots/08_settings.png) |

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0
+
+**New**
+- A full alert form in the Alerts tab: price, EMA, SMA or RSI; crossing, crossing up or down, greater or less than, entering, exiting, inside or outside a channel, moving up or down by rupees or percent. Up to 5 conditions together, and buttons for −5% to +5% from the last price.
+- An alert can ring once, every time (once a minute at most), once per bar or once per bar close. It can have an end date, a name and your own message with `{{ticker}}`, `{{exchange}}`, `{{close}}` and `{{time}}`.
+- Besides Telegram, an alert can pop up and sound on any open EAIR page.
+- Edit, pause, resume and set again. Ended alerts stay in the list for 30 days.
+- After a split or bonus, alert prices are adjusted before the market opens, with one Telegram message showing the old and new price.
+- Alerts on options and futures end by themselves after 15:30 on expiry day, with one Telegram message.
+
+**Good to know**
+- Alerts set in 1.2.0 carry on as they were. The database is updated at the first start.
+- At most 400 alerts can wait, and EMA, SMA and RSI alerts work on 20 different stock and bar size pairs.
+- Splits are recognised from Zerodha's own adjusted history. If that can't be read and the price has jumped more than 18% overnight, the message says that it may be a split.
+
 ## 1.2.0
 
 **New**

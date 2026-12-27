@@ -28,6 +28,11 @@ def _run_migrations():
             # [2026-08-27 FIX / audit 2.5] DB-persisted idempotency marker for
             # iceberg chunk-fill crediting — see update_iceberg_chunk_filled().
             "ALTER TABLE iceberg_orders ADD COLUMN last_filled_order_id VARCHAR",
+            # 1.3.0: price alerts with conditions, triggers and an end
+            *(f"ALTER TABLE price_alerts ADD COLUMN {c}" for c in (
+                "conditions TEXT", "trigger VARCHAR", "interval VARCHAR", "expires_at VARCHAR", "name VARCHAR",
+                "message TEXT", "notify TEXT", "state TEXT", "refs TEXT", "contract_expiry VARCHAR",
+                "instrument_id INTEGER", "fired_count INTEGER", "ended_at VARCHAR", "ended_why VARCHAR")),
         ]:
             try:
                 conn.execute(text(stmt))

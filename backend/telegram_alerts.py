@@ -114,11 +114,17 @@ async def test_connection(token: str, chat_id: str) -> bool:
 
 # ── Typed event helpers ───────────────────────────────────────────────────────
 
-async def alert_price_touched(exchange: str, symbol: str, level: float, direction: str, price: float) -> bool:
+async def alert_price_rang(title: str, text: str, exchange: str, price: float, note: str = "") -> bool:
     """A price alert set by the user. Returns True once Telegram has taken the message."""
-    way = "↑ rose to" if direction == "ABOVE" else "↓ fell to"
-    return await send(f"🔔 <b>{html.escape(symbol)}</b> ({exchange}) {way} ₹{level:,.2f}\n"
-                      f"Now ₹{price:,.2f}. Alert only, no order placed.")
+    return await send(f"🔔 <b>{html.escape(title)}</b>\n{html.escape(text)}\n"
+                      f"Now ₹{price:,.2f} ({exchange}). Alert only, no order placed."
+                      + (f"\n⚠️ {html.escape(note)}" if note else ""))
+
+
+async def alert_price_alert_notes(lines: list) -> bool:
+    """Alerts that were moved after a split or bonus, or have ended."""
+    return await send("ℹ️ <b>Price alerts</b>\n" + "\n".join(html.escape(x) for x in lines[:30])
+                      + (f"\nand {len(lines) - 30} more" if len(lines) > 30 else ""))
 
 
 async def alert_price_alerts_blind(count: int) -> None:

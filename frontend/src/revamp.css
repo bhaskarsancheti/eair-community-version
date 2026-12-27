@@ -761,10 +761,39 @@ tr.rv-subrow td { background: var(--faint); border-bottom-style: dashed; }
 /* ── Price alerts ─────────────────────────────────────────────────────── */
 .rv-alerts { max-width: 640px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; }
 .rv-alerts h3 { margin: 12px 0 0; font-size: 13px; }
-.rv-alert-form { display: grid; grid-template-columns: minmax(0, 1fr) 84px 110px auto; gap: 8px; }
-.rv-alert-form .rv-btn { justify-content: center; height: auto; }
-.rv-alert-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
-.rv-alert-row .rv-num { text-align: right; }
+.rv-alert-form { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+.rv-alert-form hr { width: 100%; border: 0; border-top: 1px solid var(--border); margin: 2px 0; }
+.rv-alert-form textarea.rv-input { height: auto; padding: 7px 10px; resize: vertical; line-height: 1.4; }
+.rv-alert-line { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
+.rv-alert-line > span { color: var(--muted); font-size: 12.5px; line-height: 36px; }
+.rv-alert-line > div { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
+.rv-alert-line .rv-input { width: 100%; min-width: 0; box-sizing: border-box; }
+.rv-alert-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.rv-alert-two.wide { grid-template-columns: minmax(0, 1fr) 90px; }
+.rv-alert-val { position: relative; }
+.rv-alert-val small { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 11.5px; pointer-events: none; background: var(--card); padding-left: 6px; }
+.rv-alert-quick { display: flex; justify-content: space-between; }
+.rv-alert-quick button, .rv-alert-link { border: 0; background: none; color: var(--text); font: inherit; font-size: 12px; padding: 3px 5px; border-radius: 4px; cursor: pointer; }
+.rv-alert-quick button:hover:not(:disabled), .rv-alert-link:hover { background: var(--faint); }
+.rv-alert-quick button:disabled { opacity: .4; cursor: default; }
+.rv-alert-link { font-weight: 600; margin-left: -5px; }
+.rv-alert-ways { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12.5px; min-height: 36px; align-items: center; }
+.rv-alert-ways label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.rv-alert-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.rv-alert-foot .rv-btn { height: 36px; padding: 0 18px; }
+.rv-alert-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.rv-alert-row > span:first-child { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.rv-alert-do { display: flex; gap: 6px; }
 .rv-alert-row small { display: block; color: var(--muted); font-size: 11px; }
 .rv-alert-row.done { color: var(--muted); }
-@media (max-width: 520px) { .rv-alert-form { grid-template-columns: minmax(0, 1fr) 84px; } }
+@media (max-width: 520px) {
+  .rv-alert-line { grid-template-columns: 82px minmax(0, 1fr); }
+  .rv-alert-quick button { padding: 3px 0; font-size: 11px; }
+  .rv-alert-val small { display: none; }
+}
+.rv-rings { position: fixed; right: 20px; bottom: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; width: 300px; max-width: calc(100vw - 40px); }
+.rv-rings > div { display: flex; padding: 10px 12px; border-radius: 6px; border-left: 4px solid #F5A623; background: #222; color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.rv-rings span { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.rv-rings b, .rv-rings small { display: block; }
+.rv-rings small { opacity: .7; font-size: 12px; }
+.rv-rings button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; align-self: flex-start; padding: 0 0 0 8px; }

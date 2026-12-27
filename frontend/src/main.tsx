@@ -18,7 +18,7 @@ import './revamp.css';
 import { MainNav, KpiStrip } from './DeskChrome';
 import { UiKit } from './UiKit';
 import { TicketWindow, isTicketWindow } from './TicketWindow';
-import { AlertsTab, AlertsWindow, isAlertsWindow } from './AlertsTab';
+import { AlertsTab, AlertsWindow, AlertRings, isAlertsWindow } from './AlertsTab';
 import { Toaster, CommandPalette, useGlobalShortcuts, toastFromWs } from './CommandBar';
 
 function App() {
@@ -194,6 +194,7 @@ function App() {
   return (
     <BrokerInfoContext.Provider value={brokerInfo}>
     <div style={{display:'flex',flexDirection:'column',height:'100%'}}>
+      <AlertRings />
       <Header ticker={ticker} onRelogin={relogin} onSettings={()=>setSettings(true)}
               brokerInfo={brokerInfo} onBrokerSwitch={(nb: BrokerStatus) => setBrokerInfo(nb)}
               nav={<MainNav tab={tab} onTab={setTab} />} />
