@@ -311,7 +311,7 @@ def reopen_trade_after_failed_exit(trade_id: int, new_status: str, quantity: int
 
 
 def update_trade_exits(trade_id: int, target_price=None, sl_price=None,
-                       entry_price=None, quantity=None):
+                       entry_price=None, quantity=None, trigger_direction=None):
     with get_db() as db:
         trade = db.query(Trade).filter(Trade.id == trade_id).first()
         if trade:
@@ -323,7 +323,11 @@ def update_trade_exits(trade_id: int, target_price=None, sl_price=None,
                 trade.entry_price = entry_price
             if quantity is not None:
                 trade.quantity = int(quantity)
+            if trigger_direction is not None:
+                trade.entry_trigger_direction = trigger_direction
             trade.updated_at = _now()
+    # The tick engine reads cached rows: without this it keeps the old levels.
+    invalidate_trade_cache()
 
 
 def update_trailing_sl(trade_id: int, new_tsl: float):

@@ -151,6 +151,7 @@ async def get_trades():
             "trailing_sl_offset":      t.trailing_sl_offset,
             "broker_limit_price":      t.broker_limit_price,
             "entry_trigger_direction": t.entry_trigger_direction,
+            "retriggers_on_edit": True,   # a PUT with a new entry_price sets the direction again
             "status":                  t.status,
             "created_at":              t.created_at,
             "ltp":                     ltp,
@@ -758,12 +759,30 @@ async def create_trade_frontend(body: CreateTradeBody):
     return await execute_trade(req)
 
 
+def _direction_for(trade, price: float) -> str:
+    broker = getattr(trade, "broker", "zerodha") or "zerodha"
+    try:
+        ltp = app_state.ltp_for_trade(token_for(trade.instrument_token, broker))
+    except BrokerIsolationError:
+        ltp = None
+    if ltp is None:
+        raise HTTPException(
+            400, f"No live price for {trade.tradingsymbol}, so the trigger was not changed. "
+                 "Try again when prices are coming in, or cancel and place the order again.")
+    return "ABOVE" if price > ltp else "BELOW" if price < ltp else "EXACT"
+
+
 @router.put("/api/trade/{trade_id}")
 async def modify_trade(trade_id: int, body: ModifyTradeBody):
     data = body.model_dump()
     trade = get_trade_by_id(trade_id)
     if not trade:
         raise HTTPException(404, "Trade not found")
+
+    # A caller that decided on an earlier look says so; a fill in between then changes nothing.
+    expected = data.get("expected_status")
+    if expected and expected != trade.status:
+        raise HTTPException(409, f"The order is now {trade.status}. Nothing was changed.")
 
     target_price          = data.get("target_price")
     sl_price              = data.get("sl_price")
@@ -796,12 +815,22 @@ async def modify_trade(trade_id: int, body: ModifyTradeBody):
             dhan_supervisor.resubscribe()
             return result
 
+        # A moved trigger gets its direction worked out again from the live price,
+        # as a new order does. The old direction could fire the entry at once.
+        new_direction = None
+        entry_price = _coerce_float(entry_price, "entry_price")
+        if entry_price is not None and abs(entry_price - (trade.entry_price or 0)) > 1e-9:
+            if entry_price <= 0:
+                raise HTTPException(400, "entry_price must be more than zero.")
+            new_direction = _direction_for(trade, entry_price)
+
         update_trade_exits(
             trade_id,
             target_price=target_price,
             sl_price=sl_price,
             entry_price=entry_price,
             quantity=quantity,
+            trigger_direction=new_direction,
         )
         raw_blp = data.get("broker_limit_price")
         if "broker_limit_price" in data:  # key present (even as null) = explicit intent; absent = no change
@@ -823,7 +852,8 @@ async def modify_trade(trade_id: int, body: ModifyTradeBody):
             )
         supervisor.resubscribe()
         await broadcast({"type": "POSITIONS_REFRESH"})
-        return {"status": "updated"}
+        return {"status": "updated",
+                "trigger_direction": new_direction or trade.entry_trigger_direction}
 
     if trade.status not in ("MONITORING", "PARTIAL_EXIT"):
         raise HTTPException(400, f"Cannot modify trade in status {trade.status}")

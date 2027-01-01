@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.3
+
+**Editing a waiting order**
+- A new trigger price now gets its direction (wait for a rise, or for a fall) from the live price, as a new order does. Before, moving the trigger across the price could place the entry at once.
+- A changed trigger or quantity now takes effect immediately. Before, the price watcher could keep using the old values for a while.
+- API: `PUT /api/trade/{id}` accepts `expected_status` and changes nothing if the order has moved on.
+
 ## 1.4.2
 
 **Better on a phone**
