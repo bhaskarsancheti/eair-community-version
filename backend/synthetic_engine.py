@@ -884,6 +884,12 @@ async def _evaluate_entry_trade(trade, ltp: float, recv_ts: float = 0.0, recv_pe
     if not _is_market_open():
         return
 
+    if _entry_triggered(trade, ltp):
+        await _fire_entry(trade, ltp, recv_ts, recv_perf)
+
+
+def _entry_triggered(trade, ltp: float) -> bool:
+    """Has the price reached this waiting order's trigger?"""
     trigger_dir = getattr(trade, "entry_trigger_direction", None)
 
     if trigger_dir == "ABOVE":
@@ -901,8 +907,7 @@ async def _evaluate_entry_trade(trade, ltp: float, recv_ts: float = 0.0, recv_pe
         else:
             triggered = ltp >= trade.entry_price
 
-    if triggered:
-        await _fire_entry(trade, ltp, recv_ts, recv_perf)
+    return triggered
 
 
 async def _fire_entry(trade, ltp: float, recv_ts: float = 0.0, recv_perf: float = 0.0):
@@ -945,6 +950,11 @@ async def _fire_entry(trade, ltp: float, recv_ts: float = 0.0, recv_perf: float 
         # Double-check: another coroutine might have already handled this
         fresh = get_trade_by_id(trade.id)
         if not fresh or fresh.status != "WAITING_ENTRY":
+            return
+        # An edit can land while this waits for its turn: send what the order says now,
+        # and only if the price still meets its trigger.
+        trade = fresh
+        if not _entry_triggered(trade, ltp):
             return
 
         # Measure tick-to-trigger latency

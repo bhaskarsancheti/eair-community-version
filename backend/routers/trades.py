@@ -100,6 +100,19 @@ def _coerce_int(value, field: str, *, default=None):
         raise HTTPException(400, f"{field} must be a whole number (got {value!r}).")
 
 
+def _new_quantity(value):
+    """A quantity sent with an edit: None when blank, otherwise a whole number above zero (400 if not)."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    try:
+        number = None if isinstance(value, bool) else float(value)
+        if number is None or number <= 0 or number != int(number):
+            raise ValueError
+    except (TypeError, ValueError, OverflowError):
+        raise HTTPException(400, f"quantity must be a whole number above zero (got {value!r}).")
+    return int(number)
+
+
 def _coerce_float(value, field: str, *, default=None):
     """float() with a clean 400 on failure.  Empty/None -> default."""
     if value is None or (isinstance(value, str) and not value.strip()):
@@ -152,6 +165,7 @@ async def get_trades():
             "broker_limit_price":      t.broker_limit_price,
             "entry_trigger_direction": t.entry_trigger_direction,
             "retriggers_on_edit": True,   # a PUT with a new entry_price sets the direction again
+            "resizes_on_edit": True,      # quantity edits are checked, and order sync follows the broker's size
             "status":                  t.status,
             "created_at":              t.created_at,
             "ltp":                     ltp,
@@ -787,7 +801,7 @@ async def modify_trade(trade_id: int, body: ModifyTradeBody):
     target_price          = data.get("target_price")
     sl_price              = data.get("sl_price")
     entry_price           = data.get("entry_price")
-    quantity              = data.get("quantity")
+    quantity              = _new_quantity(data.get("quantity"))
     to_market             = bool(data.get("convert_to_market"))
     fire_order_type       = data.get("fire_order_type", "MARKET_PROTECTION")
     fire_price            = data.get("fire_price")
@@ -824,6 +838,13 @@ async def modify_trade(trade_id: int, body: ModifyTradeBody):
                 raise HTTPException(400, "entry_price must be more than zero.")
             new_direction = _direction_for(trade, entry_price)
 
+        # A bigger order passes the same limits as a new one. A smaller or unchanged one always does.
+        if quantity is not None and quantity > (trade.quantity or 0):
+            limit = (_coerce_float(data.get("broker_limit_price"), "broker_limit_price")
+                     if "broker_limit_price" in data else trade.broker_limit_price)
+            risk_checks.check_new_exposure(
+                trade.tradingsymbol, quantity, limit or entry_price or trade.entry_price)
+
         update_trade_exits(
             trade_id,
             target_price=target_price,
@@ -850,6 +871,8 @@ async def modify_trade(trade_id: int, body: ModifyTradeBody):
                 enabled=bool(day_close_sl_enabled),
                 check_time=day_close_sl_time,
             )
+        if quantity is not None and quantity != trade.quantity:
+            log_event(trade_id, "QUANTITY_CHANGED", {"from": trade.quantity, "to": quantity})
         supervisor.resubscribe()
         await broadcast({"type": "POSITIONS_REFRESH"})
         return {"status": "updated",
@@ -857,6 +880,8 @@ async def modify_trade(trade_id: int, body: ModifyTradeBody):
 
     if trade.status not in ("MONITORING", "PARTIAL_EXIT"):
         raise HTTPException(400, f"Cannot modify trade in status {trade.status}")
+    if quantity is not None and quantity != trade.quantity:
+        raise HTTPException(400, "The size of a filled trade is not changed here. Use Buy more or Partial exit.")
 
     # Write the EOD flag to the DB directly, BEFORE queuing the command:
     # while the command waits in the queue the tick evaluator could still see

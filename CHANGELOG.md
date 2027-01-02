@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.5
+
+**Changing the size of an unfilled order**
+- `PUT /api/trade/{id}` takes a new `quantity` for a waiting order. It must be a whole number above zero, and a bigger size passes the same limits as a new order. A filled trade's size is not changed this way (use Buy more or Partial exit).
+- Fixed: a limit order reduced at the broker (from EAIR or the broker's app) now reduces the trade too. Before, EAIR could later exit the old, larger quantity.
+- Fixed: an edit made just as a trigger fired is no longer ignored. The order goes out as edited, and only if the price still meets its trigger.
+
 ## 1.4.4
 
 **Monitor**

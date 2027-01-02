@@ -27,6 +27,7 @@ import logging
 from typing import Optional, Tuple
 
 import app_state
+import risk_checks
 
 logger = logging.getLogger("order_actions")
 
@@ -199,6 +200,11 @@ async def modify(
                 f"The minimum is {filled}, and {filled} means 'cancel the "
                 f"{pending_quantity(order)} still working'."
             )
+
+    if (quantity is not None and quantity > int(order.get("quantity") or 0)
+            and str(order.get("transaction_type") or "").upper() == "BUY"):
+        risk_checks.check_new_exposure(
+            order.get("tradingsymbol"), quantity, price or order.get("price") or None)
 
     if price is None and quantity is None and trigger_price is None and order_type is None:
         raise OrderActionError("Nothing to change.")

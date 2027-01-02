@@ -10,6 +10,7 @@ import logging
 import time
 
 import app_state
+from db_orders import update_order_quantity
 import kite_client
 import dhan_client
 import dhan_quota
@@ -69,6 +70,25 @@ _KITE_STATUS_MAP = {
 
 
 # ── Helper: cancel a waiting/placed entry ────────────────────────────────────
+
+async def _follow_entry_size(order, ko: dict, status: str):
+    """While a trade is ORDER_PLACED its size is the broker order's; once the order completes, what it filled."""
+    trade = get_trade_by_id(order.trade_id)
+    if not trade or trade.status != "ORDER_PLACED":
+        return
+    size = int(ko.get("quantity") or 0)
+    if status == "COMPLETE":
+        size = int(ko.get("filled_quantity") or 0) or size
+    if size <= 0 or (size == trade.quantity and size == order.quantity):
+        return
+    before = trade.quantity
+    update_order_quantity(order.id, size)
+    order.quantity = size
+    update_trade_exits(trade.id, quantity=size)
+    if size != before:
+        log_event(trade.id, "ENTRY_QTY_FOLLOWED", {"from": before, "to": size, "kite_order_id": order.kite_order_id})
+        await broadcast({"type": "POSITIONS_REFRESH"})
+
 
 async def _cancel_waiting_entry(trade_id: int, fallback: str = "CANCEL"):
     """Cancel a WAITING_ENTRY or ORDER_PLACED trade (TIF expiry or user cancel).
@@ -205,6 +225,8 @@ async def _order_status_sync_loop():
 
                 new_status = _KITE_STATUS_MAP.get(ko["status"].upper(), ko["status"].upper())
                 fill_price = ko.get("average_price") or None
+                if order.order_type == "ENTRY":
+                    await _follow_entry_size(order, ko, new_status)
                 if (order.order_type in _FULL_EXIT_TYPES
                         and new_status in ("OPEN", "PART_TRADED", "PENDING")):
                     _chase_candidates.append(order)

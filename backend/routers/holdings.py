@@ -886,6 +886,8 @@ async def modify_broker_order(broker: str, order_id: str, req: ModifyOrderReques
             trigger_price=req.trigger_price,
             order_type=req.order_type,
         )
+    except HTTPException:
+        raise
     except OrderActionError as e:
         raise _order_action_error(e)
     except Exception as e:

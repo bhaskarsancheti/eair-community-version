@@ -31,6 +31,13 @@ def create_order_record(
         return order.id
 
 
+def update_order_quantity(order_id: int, quantity: int):
+    with get_db() as db:
+        order = db.query(Order).filter(Order.id == order_id).first()
+        if order:
+            order.quantity = int(quantity)
+
+
 def update_order_status(order_id: int, status: str, fill_price=None, rejection_reason=None):
     with get_db() as db:
         order = db.query(Order).filter(Order.id == order_id).first()
