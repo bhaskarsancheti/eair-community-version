@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.4
+
+**Monitor**
+- The P&L column now shows the percentage under the amount, as Holdings does (on the money put in, for open and closed trades).
+- Sections now run Pending, Active, Closed, the order a trade moves through.
+
 ## 1.4.3
 
 **Editing a waiting order**

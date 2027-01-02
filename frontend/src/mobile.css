@@ -260,7 +260,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .rv-cards td[data-l] { flex: 1 1 0; min-width: max-content; order: 20; }
 
   .rv-cards td.mc-dir { order: 1; } .rv-cards td.mc-symbol { order: 2; }
-  .rv-cards td.mc-typ { order: 3; flex: 1 1 auto; } .rv-cards td.mc-pnl { order: 4; margin-left: auto; font-size: calc(14px * var(--fs, 1)); }
+  .rv-cards td.mc-typ { order: 3; flex: 1 1 auto; } .rv-cards td.mc-pnl { order: 4; margin-left: auto; text-align: right; font-size: calc(14px * var(--fs, 1)); }
   .rv-cards.pending .mc-pnl, .rv-cards.pending td.mc-r_mult { display: none; }
   .rv-cards td.mc-entry { order: 21; } .rv-cards td.mc-exit { order: 22; } .rv-cards td.mc-ltp { order: 23; }
   .rv-cards td.mc-r_mult { order: 24; } .rv-cards td.mc-ref { order: 26; }

@@ -336,9 +336,19 @@ function TradesTab() {
           </td>
         );
       case 'tsl':     return <td key={colId} className="rv-num">{t.trailing_sl_price ? fmt(t.trailing_sl_price) : <span className="rv-muted">—</span>}</td>;
-      case 'pnl':     return <td key={colId} className="rv-num">{livePnl !== null
-        ? <b className={livePnl >= 0 ? 'rv-pos' : 'rv-neg'}>{livePnl >= 0 ? '+' : ''}{fmt(livePnl)}</b>
-        : <span className="rv-muted">—</span>}</td>;
+      case 'pnl': {
+        if (livePnl === null) return <td key={colId} className="rv-num"><span className="rv-muted">—</span></td>;
+        // % of the money put in (avg × qty), so the sign is right for SELL and closed trades too
+        const cost = t.entry_price * t.quantity;
+        const pct  = cost > 0 ? livePnl / cost * 100 : null;
+        const tone = livePnl >= 0 ? 'rv-pos' : 'rv-neg';
+        return (
+          <td key={colId} className="rv-num">
+            <b className={tone}>{livePnl >= 0 ? '+' : ''}{fmt(livePnl)}</b>
+            {pct !== null && <div className={`rv-sub ${tone}`}>{pct >= 0 ? '+' : ''}{fmt(pct, 2)}%</div>}
+          </td>
+        );
+      }
       case 'r_mult': {
         const isClosed = !['MONITORING','PARTIAL_EXIT','WAITING_ENTRY','ORDER_PLACED'].includes(t.status);
         if (isClosed) {
@@ -610,17 +620,17 @@ function TradesTab() {
         {reconcileBtn}
       </div>
 
-      {show('active') && (
-        <Card title="Active" acc="run" fold={foldId('active')} bodyClass={false}
-              sub={<>{active.length}<span className="rv-not-phone"> · SL / target watched tick-by-tick</span>{activePnl !== null && <span className="rv-only-phone"> · live P&L <b className={activePnl >= 0 ? 'rv-pos' : 'rv-neg'}>{rupees(activePnl, { sign: true, decimals: 0 })}</b></span>}</>}>
-          {active.length ? table('active', active) : none}
-        </Card>
-      )}
-
       {show('pending') && (pending.length > 0 || view === 'pending') && (
         <Card title="Pending" acc="wait" fold={foldId('pending')} bodyClass={false}
               sub={<>{pending.length} · waiting for trigger<span className="rv-not-phone"> — no order placed yet</span></>}>
           {pending.length ? table('pending', pending) : none}
+        </Card>
+      )}
+
+      {show('active') && (
+        <Card title="Active" acc="run" fold={foldId('active')} bodyClass={false}
+              sub={<>{active.length}<span className="rv-not-phone"> · SL / target watched tick-by-tick</span>{activePnl !== null && <span className="rv-only-phone"> · live P&L <b className={activePnl >= 0 ? 'rv-pos' : 'rv-neg'}>{rupees(activePnl, { sign: true, decimals: 0 })}</b></span>}</>}>
+          {active.length ? table('active', active) : none}
         </Card>
       )}
 
